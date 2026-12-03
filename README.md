@@ -7,7 +7,8 @@ CodeWork is a daily coding warm-up app for practicing JavaScript in a focused, l
 - Monaco editor with a live, sandboxed output panel
 - Automatic tests with pass/fail feedback
 - Hints and a shareable completion result
-- Daily XP reward, saved locally in the browser
+- XP rewards for completing warm-ups and skill-check activities, saved locally in the browser
+- Five-topic skill check with a personalized practice plan
 - Responsive layout
 
 ## Getting started
@@ -26,4 +27,4 @@ npm run build
 npm run lint
 ```
 
-Progress and XP are stored in the browser's local storage; there is no account or backend.
+Code drafts, skill check results, and XP are stored in the browser's local storage; there is no account or backend.

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Editor from '@monaco-editor/react'
 import './App.css'
 
@@ -6,6 +6,96 @@ type TestResult = {
   label: string
   passed: boolean
   detail: string
+}
+
+type SkillQuestion = {
+  topic: string
+  prompt: string
+  code: string
+  options: string[]
+  correctIndex: number
+  explanation: string
+  practice: string
+}
+
+const skillQuestions: SkillQuestion[] = [
+  {
+    topic: 'Arrays',
+    prompt: 'What does this expression return?',
+    code: '[2, 4, 6].filter((number) => number > 3)',
+    options: ['[2, 4, 6]', '[4, 6]', '[2, 4]', '6'],
+    correctIndex: 1,
+    explanation: 'filter creates a new array containing only items that pass its condition.',
+    practice: 'Practice filter, map, and reduce with empty arrays and mixed values.',
+  },
+  {
+    topic: 'Loops',
+    prompt: 'Which values are logged by this loop?',
+    code: 'for (let i = 1; i <= 3; i++) console.log(i)',
+    options: ['0, 1, 2', '1, 2, 3', '1, 2', '2, 3, 4'],
+    correctIndex: 1,
+    explanation: 'The loop starts at 1 and includes 3 because the condition is i <= 3.',
+    practice: 'Trace loop start, stop, and increment values to catch off-by-one errors.',
+  },
+  {
+    topic: 'Async JavaScript',
+    prompt: 'What is the order of these console messages?',
+    code: "console.log('A')\nPromise.resolve().then(() => console.log('B'))\nconsole.log('C')",
+    options: ['A, B, C', 'B, A, C', 'A, C, B', 'C, B, A'],
+    correctIndex: 2,
+    explanation: 'Promise callbacks run as microtasks after the current synchronous code finishes.',
+    practice: 'Predict execution order with promises, then repeat with async/await.',
+  },
+  {
+    topic: 'CSS layout',
+    prompt: 'With the default flex-direction, what does this center?',
+    code: '.container {\n  display: flex;\n  justify-content: center;\n}',
+    options: [
+      'Children horizontally along the row',
+      'Children vertically along the cross-axis',
+      'Text inside each child',
+      'The container in the viewport',
+    ],
+    correctIndex: 0,
+    explanation: 'The default flex direction is row, so justify-content centers items horizontally.',
+    practice: 'Build a small flexbox layout and compare justify-content with align-items.',
+  },
+  {
+    topic: 'Git',
+    prompt: 'You staged a file but have not committed it. How do you unstage it?',
+    code: 'git add app.js\n# keep the edits, remove app.js from staging',
+    options: [
+      'git restore --staged app.js',
+      'git clean app.js',
+      'git checkout --staged app.js',
+      'git commit --undo app.js',
+    ],
+    correctIndex: 0,
+    explanation: 'git restore --staged removes the file from the index without discarding working-tree edits.',
+    practice: 'Practice checking git status, staging changes, and safely unstaging a file.',
+  },
+]
+
+function loadSavedSkillAnswers(): number[] | null {
+  const saved = localStorage.getItem('codework-skill-check-answers')
+  if (!saved) return null
+
+  try {
+    const parsed: unknown = JSON.parse(saved)
+    if (
+      Array.isArray(parsed) &&
+      parsed.length === skillQuestions.length &&
+      parsed.every((answer, index) =>
+        Number.isInteger(answer) && answer >= 0 && answer < skillQuestions[index].options.length,
+      )
+    ) {
+      return parsed
+    }
+  } catch {
+    return null
+  }
+
+  return null
 }
 
 const starterCode = `function sumPositive(numbers) {
@@ -43,6 +133,7 @@ function Icon({ name }: { name: 'spark' | 'flame' | 'target' | 'calendar' | 'cod
 }
 
 function App() {
+  const [page, setPage] = useState<'daily' | 'skill-check'>('daily')
   const [code, setCode] = useState(() => localStorage.getItem('codework-daily-code') || starterCode)
   const [results, setResults] = useState<TestResult[]>([])
   const [hintVisible, setHintVisible] = useState(false)
@@ -51,6 +142,27 @@ function App() {
   const [xp, setXp] = useState(() => Math.max(0, Number(localStorage.getItem('codework-xp')) || 0))
   const xpRef = useRef(xp)
   const [celebrating, setCelebrating] = useState(false)
+  const [skillAnswers, setSkillAnswers] = useState<number[]>([])
+  const [savedSkillAnswers, setSavedSkillAnswers] = useState(() => loadSavedSkillAnswers())
+  const [skillStage, setSkillStage] = useState<'intro' | 'quiz' | 'results'>(() =>
+    loadSavedSkillAnswers() ? 'results' : 'intro',
+  )
+  const [questionIndex, setQuestionIndex] = useState(0)
+  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null)
+  const [skillAnswerXpAwarded, setSkillAnswerXpAwarded] = useState(false)
+  const [completionXpAwarded, setCompletionXpAwarded] = useState(false)
+
+  const awardXp = useCallback((activity: string, amount: number) => {
+    const awardKey = `codework-xp-award:${dateKey}:${activity}`
+    if (localStorage.getItem(awardKey) === 'true') return false
+
+    localStorage.setItem(awardKey, 'true')
+    const nextXp = xpRef.current + amount
+    xpRef.current = nextXp
+    localStorage.setItem('codework-xp', String(nextXp))
+    setXp(nextXp)
+    return true
+  }, [])
 
   useEffect(() => {
     localStorage.setItem('codework-daily-code', code)
@@ -119,10 +231,7 @@ function App() {
           return
         }
         localStorage.setItem('codework-daily-complete', dateKey)
-        const nextXp = xpRef.current + 25
-        xpRef.current = nextXp
-        localStorage.setItem('codework-xp', String(nextXp))
-        setXp(nextXp)
+        awardXp('daily-warm-up', 25)
         setCompleted(true)
         setCelebrating(true)
         window.clearTimeout(celebrationTimer)
@@ -134,7 +243,7 @@ function App() {
       window.removeEventListener('message', receive)
       window.clearTimeout(celebrationTimer)
     }
-  }, [])
+  }, [awardXp])
 
   const runCode = () => {
     setResults([])
@@ -160,6 +269,39 @@ function App() {
 
   const resetCode = () => setCode(starterCode)
 
+  const startSkillCheck = () => {
+    setSkillAnswers([])
+    setQuestionIndex(0)
+    setSelectedAnswer(null)
+    setSkillAnswerXpAwarded(false)
+    setCompletionXpAwarded(false)
+    setSkillStage('quiz')
+  }
+
+  const selectSkillAnswer = (answer: number) => {
+    if (selectedAnswer !== null) return
+    setSelectedAnswer(answer)
+    setSkillAnswers((current) => [...current.slice(0, questionIndex), answer])
+    setSkillAnswerXpAwarded(
+      answer === skillQuestions[questionIndex].correctIndex &&
+      awardXp(`skill-question-${questionIndex}`, 5),
+    )
+  }
+
+  const advanceSkillCheck = () => {
+    if (selectedAnswer === null) return
+    if (questionIndex === skillQuestions.length - 1) {
+      localStorage.setItem('codework-skill-check-answers', JSON.stringify(skillAnswers))
+      setSavedSkillAnswers(skillAnswers)
+      setCompletionXpAwarded(awardXp('skill-check-complete', 20))
+      setSkillStage('results')
+      return
+    }
+    setQuestionIndex((current) => current + 1)
+    setSelectedAnswer(null)
+    setSkillAnswerXpAwarded(false)
+  }
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -170,8 +312,8 @@ function App() {
           </a>
 
           <nav className="main-nav" aria-label="Main navigation">
-            <a className="nav-item active" href="#"><Icon name="spark" /><span>Daily warm-up</span></a>
-            <a className="nav-item" href="#"><Icon name="target" /><span>Skill check</span></a>
+            <button type="button" className={`nav-item ${page === 'daily' ? 'active' : ''}`} aria-current={page === 'daily' ? 'page' : undefined} onClick={() => setPage('daily')}><Icon name="spark" /><span>Daily warm-up</span></button>
+            <button type="button" className={`nav-item ${page === 'skill-check' ? 'active' : ''}`} aria-current={page === 'skill-check' ? 'page' : undefined} onClick={() => setPage('skill-check')}><Icon name="target" /><span>Skill check</span></button>
             <a className="nav-item" href="#"><Icon name="code" /><span>Fix a bug</span></a>
             <a className="nav-item" href="#"><Icon name="calendar" /><span>Challenges</span></a>
           </nav>
@@ -192,16 +334,21 @@ function App() {
       <main className="main-content">
         <header className="topbar">
           <div>
-            <p className="eyebrow">DAILY WARM-UP</p>
-            <h1>Today&apos;s challenge</h1>
+            <p className="eyebrow">{page === 'daily' ? 'DAILY WARM-UP' : 'UNRUST SKILL CHECK'}</p>
+            <h1>{page === 'daily' ? "Today's challenge" : 'Find your sharp edges'}</h1>
           </div>
           <div className="top-actions">
             <div className="xp-pill" aria-label={`${xp} experience points`}><Icon name="spark" /><strong>{xp} XP</strong></div>
-            <button className="icon-button" type="button" aria-label="Reset code" onClick={resetCode}><Icon name="reset" /></button>
-            <button className="run-button" type="button" onClick={runCode}><Icon name="play" /> Run code <kbd>⌘ ↵</kbd></button>
+            {page === 'daily' && (
+              <>
+                <button className="icon-button" type="button" aria-label="Reset code" onClick={resetCode}><Icon name="reset" /></button>
+                <button className="run-button" type="button" onClick={runCode}><Icon name="play" /> Run code <kbd>⌘ ↵</kbd></button>
+              </>
+            )}
           </div>
         </header>
 
+        {page === 'daily' ? (
         <section className="challenge-grid">
           <article className="challenge-card">
             <div className="challenge-meta">
@@ -315,6 +462,149 @@ function App() {
             </section>
           </aside>
         </section>
+        ) : (
+          <section className="skill-page">
+            {skillStage === 'intro' && (
+              <div className="skill-intro-grid">
+                <article className="skill-intro-card">
+                  <span className="skill-overline"><Icon name="clock" /> ABOUT 3 MINUTES · 5 QUESTIONS</span>
+                  <h2>A quick check-in, not a test.</h2>
+                  <p>See what still feels familiar and what could use a little practice. No grades, just a useful starting point.</p>
+                  <p className="skill-xp-note">Earn 5 XP for each correct answer and 20 XP for finishing. Each reward is available once per day.</p>
+                  <div className="skill-topic-list">
+                    {skillQuestions.map((question) => <span className="skill-topic-chip" key={question.topic}>{question.topic}</span>)}
+                  </div>
+                  <button className="run-button skill-start-button" type="button" onClick={startSkillCheck}>
+                    <Icon name="play" /> Start skill check
+                  </button>
+                </article>
+                <aside className="skill-aside-card">
+                  <div className="skill-aside-icon"><Icon name="target" /></div>
+                  <h3>A map, not a score</h3>
+                  <p>At the end, you&apos;ll get a topic-by-topic snapshot and a short practice plan for the areas you want to refresh.</p>
+                  <div className="skill-aside-facts">
+                    <span><strong>5</strong> core topics</span>
+                    <span><strong>1</strong> question each</span>
+                    <span><strong>0</strong> pressure</span>
+                  </div>
+                </aside>
+              </div>
+            )}
+
+            {skillStage === 'quiz' && (
+              <div className="skill-quiz-grid">
+                <article className="skill-question-card">
+                  <div className="skill-question-progress">
+                    <span>QUESTION {questionIndex + 1} OF {skillQuestions.length}</span>
+                    <div className="skill-progress-track"><span style={{ width: `${((questionIndex + 1) / skillQuestions.length) * 100}%` }} /></div>
+                  </div>
+                  <span className="skill-topic-label">{skillQuestions[questionIndex].topic}</span>
+                  <h2>{skillQuestions[questionIndex].prompt}</h2>
+                  <pre className="skill-code"><code>{skillQuestions[questionIndex].code}</code></pre>
+                  <div className="skill-options" role="group" aria-label="Answer choices">
+                    {skillQuestions[questionIndex].options.map((option, index) => {
+                      const correct = selectedAnswer !== null && index === skillQuestions[questionIndex].correctIndex
+                      const incorrect = selectedAnswer === index && !correct
+                      return (
+                        <button
+                          type="button"
+                          className={`skill-option ${correct ? 'correct' : ''} ${incorrect ? 'incorrect' : ''}`}
+                          key={option}
+                          onClick={() => selectSkillAnswer(index)}
+                          disabled={selectedAnswer !== null}
+                          aria-pressed={selectedAnswer === index}
+                        >
+                          <span className="option-letter">{String.fromCharCode(65 + index)}</span>
+                          <span>{option}</span>
+                          {correct && <Icon name="check" />}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  {selectedAnswer !== null && (
+                    <div className={`skill-feedback ${selectedAnswer === skillQuestions[questionIndex].correctIndex ? 'feedback-correct' : 'feedback-review'}`} role="status">
+                      <strong>
+                        {selectedAnswer !== skillQuestions[questionIndex].correctIndex
+                          ? 'Good one to review.'
+                          : skillAnswerXpAwarded
+                            ? 'You got it. +5 XP!'
+                            : 'Correct! You already earned XP for this topic today.'}
+                      </strong>
+                      <span>{skillQuestions[questionIndex].explanation}</span>
+                    </div>
+                  )}
+                  <div className="skill-question-footer">
+                    <span>{questionIndex + 1} / {skillQuestions.length}</span>
+                    <button className="run-button" type="button" onClick={advanceSkillCheck} disabled={selectedAnswer === null}>
+                      {questionIndex === skillQuestions.length - 1 ? 'See my map' : 'Next topic'}
+                    </button>
+                  </div>
+                </article>
+                <aside className="skill-progress-card">
+                  <h3>Your topic map</h3>
+                  {skillQuestions.map((question, index) => (
+                    <div className={`skill-progress-topic ${index === questionIndex ? 'current' : ''} ${index < questionIndex ? 'visited' : ''}`} key={question.topic}>
+                      <span className="topic-step">{index < questionIndex ? <Icon name="check" /> : index + 1}</span>
+                      <span>{question.topic}</span>
+                    </div>
+                  ))}
+                </aside>
+              </div>
+            )}
+
+            {skillStage === 'results' && (
+              <div className="skill-results-grid">
+                <article className="skill-results-card">
+                  <div className="skill-score-heading">
+                    <div>
+                      <span className="skill-overline"><Icon name="target" /> YOUR SKILL MAP</span>
+                      <h2>{skillQuestions.filter((question, index) => savedSkillAnswers?.[index] === question.correctIndex).length} of {skillQuestions.length} feeling familiar</h2>
+                    </div>
+                    <div className="skill-score-circle">
+                      <strong>{Math.round((skillQuestions.filter((question, index) => savedSkillAnswers?.[index] === question.correctIndex).length / skillQuestions.length) * 100)}%</strong>
+                      <span>today</span>
+                    </div>
+                  </div>
+                  <p className="skill-result-subtitle">A snapshot of what feels fresh and what may benefit from a quick refresher.</p>
+                  {completionXpAwarded && (
+                    <div className="skill-completion-reward earned">
+                      <Icon name="spark" />
+                      <span>Skill check complete · +20 XP</span>
+                    </div>
+                  )}
+                  <div className="skill-map-list">
+                    {skillQuestions.map((question, index) => {
+                      const gotIt = savedSkillAnswers?.[index] === question.correctIndex
+                      return (
+                        <div className="skill-map-row" key={question.topic}>
+                          <div className="skill-map-topline">
+                            <strong>{question.topic}</strong>
+                            <span className={gotIt ? 'map-solid' : 'map-review'}>{gotIt ? 'Feeling solid' : 'Worth a refresh'}</span>
+                          </div>
+                          <div className="skill-map-track"><span className={gotIt ? 'map-fill-solid' : 'map-fill-review'} style={{ width: gotIt ? '100%' : '18%' }} /></div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </article>
+                <aside className="skill-plan-card">
+                  <span className="skill-overline"><Icon name="spark" /> YOUR PRACTICE PLAN</span>
+                  <h3>{skillQuestions.some((question, index) => savedSkillAnswers?.[index] !== question.correctIndex) ? 'A few small reps will help.' : 'Keep your skills warm.'}</h3>
+                  {skillQuestions.some((question, index) => savedSkillAnswers?.[index] !== question.correctIndex) ? (
+                    <ol className="practice-list">
+                      {skillQuestions
+                        .filter((question, index) => savedSkillAnswers?.[index] !== question.correctIndex)
+                        .map((question) => <li key={question.topic}><strong>{question.topic}</strong><span>{question.practice}</span></li>)}
+                    </ol>
+                  ) : (
+                    <p className="practice-all-solid">All five topics look familiar. Try a mixed challenge this week to keep them sharp.</p>
+                  )}
+                  <button className="secondary-button" type="button" onClick={startSkillCheck}><Icon name="reset" /> Retake skill check</button>
+                </aside>
+              </div>
+            )}
+          </section>
+        )}
       </main>
     </div>
   )
