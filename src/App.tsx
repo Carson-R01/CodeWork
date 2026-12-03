@@ -18,6 +18,327 @@ type SkillQuestion = {
   practice: string
 }
 
+type AppPage = 'daily' | 'skill-check' | 'fix-bug' | 'challenges'
+type RoadmapChallenge = {
+  id: string
+  title: string
+  description: string
+  stage: string
+  subject: string
+  difficulty: 'Easy' | 'Medium'
+  duration: string
+  task: string
+  starterCode?: string
+  hint?: string
+  playable: boolean
+}
+
+const roadmapStages = [
+  { id: 'html', title: 'HTML Foundations', description: 'Create pages with headings, landmarks, images, links, lists, and forms.' },
+  { id: 'css', title: 'CSS & Layout', description: 'Style pages, create layouts, and make them work on every screen.' },
+  { id: 'javascript', title: 'JavaScript Essentials', description: 'Add logic, work with data, and bring pages to life.' },
+  { id: 'workflow', title: 'Tools & Workflow', description: 'Use Git confidently and build maintainable projects.' },
+  { id: 'frameworks', title: 'Frameworks & Beyond', description: 'Move from web fundamentals into modern frontend frameworks.' },
+  { id: 'production', title: 'Test & Ship', description: 'Make your work accessible, reliable, and ready for real users.' },
+]
+
+const roadmapChallenges: RoadmapChallenge[] = [
+  {
+    id: 'html-first-page',
+    stage: 'html',
+    title: 'Your first web page',
+    description: 'Add a page heading and a short introduction using HTML.',
+    subject: 'HTML',
+    difficulty: 'Easy',
+    duration: '5 min',
+    task: 'Create a non-empty <h1> and a non-empty <p> inside the page body. This challenge is independent of the daily warm-up.',
+    starterCode: '<!doctype html>\n<html>\n  <head>\n    <title>My first page</title>\n  </head>\n  <body>\n    <!-- Add an h1 and a paragraph -->\n  </body>\n</html>',
+    hint: 'Use an opening tag and a closing tag, like <h1>My page</h1>.',
+    playable: true,
+  },
+  {
+    id: 'html-semantic-structure',
+    stage: 'html',
+    title: 'Give your page structure',
+    description: 'Organize content with header, main, and footer landmarks.',
+    subject: 'HTML',
+    difficulty: 'Easy',
+    duration: '7 min',
+    task: 'Use semantic <header>, <main>, and <footer> elements to organize the page.',
+    starterCode: '<!doctype html>\n<html>\n  <body>\n    <!-- Add a header, main area, and footer -->\n  </body>\n</html>',
+    hint: 'These are HTML elements, not class names. Put the main page content inside <main>.',
+    playable: true,
+  },
+  {
+    id: 'html-image-alt',
+    stage: 'html',
+    title: 'Add an image with useful alt text',
+    description: 'Add accessible text to an image and see it render in the preview.',
+    subject: 'HTML · Images',
+    difficulty: 'Easy',
+    duration: '6 min',
+    task: 'Give the profile illustration descriptive alternative text. The image source is already included so you can focus on the img element and alt attribute.',
+    starterCode: '<!doctype html>\n<html>\n  <body>\n    <h1>My profile</h1>\n    <img\n      src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 180 110\'%3E%3Crect width=\'180\' height=\'110\' rx=\'14\' fill=\'%23eeeafd\'/%3E%3Ccircle cx=\'90\' cy=\'38\' r=\'19\' fill=\'%237c5cff\'/%3E%3Cpath d=\'M46 104c4-26 20-40 44-40s40 14 44 40\' fill=\'%237c5cff\'/%3E%3C/svg%3E"\n      alt=""\n      width="180"\n      height="110"\n    >\n  </body>\n</html>',
+    hint: 'Describe what the illustration communicates in a few words. If an image is only decorative, an empty alt attribute is appropriate.',
+    playable: true,
+  },
+  {
+    id: 'html-links',
+    stage: 'html',
+    title: 'Connect pages with links',
+    description: 'Create a useful in-page link with clear link text.',
+    subject: 'HTML · Links',
+    difficulty: 'Easy',
+    duration: '6 min',
+    task: 'Add an anchor that links to the About section below. Give the link a clear, descriptive label.',
+    starterCode: '<!doctype html>\n<html>\n  <body>\n    <nav>\n      <a href=""> </a>\n    </nav>\n    <main>\n      <section id="about">\n        <h1>About this page</h1>\n        <p>Practice building links that help people find their way.</p>\n      </section>\n    </main>\n  </body>\n</html>',
+    hint: 'Point the href at the section id with href="#about", then add text between the anchor tags.',
+    playable: true,
+  },
+  {
+    id: 'html-lists',
+    stage: 'html',
+    title: 'Build a list',
+    description: 'Turn several related items into a meaningful HTML list.',
+    subject: 'HTML · Lists',
+    difficulty: 'Easy',
+    duration: '5 min',
+    task: 'Add at least three non-empty list items inside the unordered list.',
+    starterCode: '<!doctype html>\n<html>\n  <body>\n    <h1>Things I want to learn</h1>\n    <ul>\n      <!-- Add three or more li elements -->\n    </ul>\n  </body>\n</html>',
+    hint: 'Put each item inside its own <li> element, nested between the <ul> tags.',
+    playable: true,
+  },
+  {
+    id: 'html-forms',
+    stage: 'html',
+    title: 'Create an accessible form',
+    description: 'Connect a label to an input and add a submit button.',
+    subject: 'HTML · Forms',
+    difficulty: 'Easy',
+    duration: '8 min',
+    task: 'Add visible label text connected to the email input, then give the form a submit button.',
+    starterCode: '<!doctype html>\n<html>\n  <body>\n    <h1>Join the newsletter</h1>\n    <form>\n      <label for="email"></label>\n      <input id="email" type="email">\n      <button type="submit"></button>\n    </form>\n  </body>\n</html>',
+    hint: 'The label for value must match the input id. Put readable text inside both the label and button.',
+    playable: true,
+  },
+  {
+    id: 'css-profile-card',
+    stage: 'css',
+    title: 'Style a profile card',
+    description: 'Use a few CSS properties to turn plain content into a card.',
+    subject: 'CSS',
+    difficulty: 'Easy',
+    duration: '8 min',
+    task: 'Add a .profile-card rule with padding and rounded corners. Keep the existing profile content.',
+    starterCode: '<!doctype html>\n<html>\n  <head>\n    <style>\n      /* Style .profile-card with padding and border-radius */\n    </style>\n  </head>\n  <body>\n    <article class="profile-card">\n      <h1>Alex Morgan</h1>\n      <p>Learning frontend development</p>\n    </article>\n  </body>\n</html>',
+    hint: 'A CSS rule starts with .profile-card { ... }. Try padding: 24px; and border-radius: 12px;.',
+    playable: true,
+  },
+  {
+    id: 'css-flexbox-layout',
+    stage: 'css',
+    title: 'Line up items with Flexbox',
+    description: 'Arrange a navigation row and learn the main axis.',
+    subject: 'CSS',
+    difficulty: 'Medium',
+    duration: '10 min',
+    task: 'Coming soon: use display:flex and alignment properties to create a responsive row.',
+    playable: false,
+  },
+  {
+    id: 'css-responsive-layout',
+    stage: 'css',
+    title: 'Make it fit every screen',
+    description: 'Use flexible sizing and media queries for a mobile-friendly layout.',
+    subject: 'CSS',
+    difficulty: 'Medium',
+    duration: '12 min',
+    task: 'Coming soon: adapt a two-column layout for narrow screens.',
+    playable: false,
+  },
+  {
+    id: 'js-values',
+    stage: 'javascript',
+    title: 'Work with values',
+    description: 'Practice variables, strings, numbers, and simple expressions.',
+    subject: 'JavaScript',
+    difficulty: 'Easy',
+    duration: '8 min',
+    task: 'Coming soon: use JavaScript values to build a small result.',
+    playable: false,
+  },
+  {
+    id: 'js-functions',
+    stage: 'javascript',
+    title: 'Write your first functions',
+    description: 'Turn repeated steps into reusable functions.',
+    subject: 'JavaScript',
+    difficulty: 'Easy',
+    duration: '10 min',
+    task: 'Coming soon: write and call a function with parameters and a return value.',
+    playable: false,
+  },
+  {
+    id: 'js-arrays',
+    stage: 'javascript',
+    title: 'Transform an array',
+    description: 'Use loops and array methods to work with collections.',
+    subject: 'JavaScript',
+    difficulty: 'Medium',
+    duration: '12 min',
+    task: 'Coming soon: solve a small data task with filter, map, or reduce.',
+    playable: false,
+  },
+  {
+    id: 'js-dom',
+    stage: 'javascript',
+    title: 'Make a page interactive',
+    description: 'Select elements and respond to a user action.',
+    subject: 'Browser APIs',
+    difficulty: 'Medium',
+    duration: '15 min',
+    task: 'Coming soon: add an interaction with a DOM event listener.',
+    playable: false,
+  },
+  {
+    id: 'js-async',
+    stage: 'javascript',
+    title: 'Understand asynchronous code',
+    description: 'Work with promises, async functions, and loading states.',
+    subject: 'JavaScript',
+    difficulty: 'Medium',
+    duration: '15 min',
+    task: 'Coming soon: handle an asynchronous result and its errors.',
+    playable: false,
+  },
+  {
+    id: 'git-basics',
+    stage: 'workflow',
+    title: 'Save your work with Git',
+    description: 'Practice status, staging, commits, and safe changes.',
+    subject: 'Git',
+    difficulty: 'Easy',
+    duration: '10 min',
+    task: 'Coming soon: make and inspect a small Git commit.',
+    playable: false,
+  },
+  {
+    id: 'react-components',
+    stage: 'frameworks',
+    title: 'Build your first React component',
+    description: 'Turn a familiar HTML pattern into a reusable component.',
+    subject: 'React',
+    difficulty: 'Medium',
+    duration: '20 min',
+    task: 'Coming soon: create a component and pass it data with props.',
+    playable: false,
+  },
+  {
+    id: 'react-state',
+    stage: 'frameworks',
+    title: 'Make components respond to state',
+    description: 'Build interactive UI with state and event handlers.',
+    subject: 'React',
+    difficulty: 'Medium',
+    duration: '20 min',
+    task: 'Coming soon: update a component when a user interacts.',
+    playable: false,
+  },
+  {
+    id: 'typescript',
+    stage: 'frameworks',
+    title: 'Add types to your UI',
+    description: 'Model props and data with practical TypeScript types.',
+    subject: 'TypeScript',
+    difficulty: 'Medium',
+    duration: '20 min',
+    task: 'Coming soon: add types to a React component and its props.',
+    playable: false,
+  },
+  {
+    id: 'nextjs',
+    stage: 'frameworks',
+    title: 'Explore a full-stack framework',
+    description: 'Learn routes, data loading, and app structure with Next.js.',
+    subject: 'Next.js',
+    difficulty: 'Medium',
+    duration: '25 min',
+    task: 'Coming soon: create a route and render data in a Next.js app.',
+    playable: false,
+  },
+  {
+    id: 'frameworks-compare',
+    stage: 'frameworks',
+    title: 'Build with Vue',
+    description: 'Create a small component with Vue templates and reactivity.',
+    subject: 'Frameworks',
+    difficulty: 'Medium',
+    duration: '15 min',
+    task: 'Coming soon: build a small interactive component with Vue.',
+    playable: false,
+  },
+  {
+    id: 'angular',
+    stage: 'frameworks',
+    title: 'Explore Angular',
+    description: 'Learn the building blocks of a structured Angular application.',
+    subject: 'Frameworks',
+    difficulty: 'Medium',
+    duration: '20 min',
+    task: 'Coming soon: create a component and bind data in Angular.',
+    playable: false,
+  },
+  {
+    id: 'frontend-testing',
+    stage: 'production',
+    title: 'Test your interface',
+    description: 'Check UI behavior with focused unit and browser tests.',
+    subject: 'Testing',
+    difficulty: 'Medium',
+    duration: '20 min',
+    task: 'Coming soon: add component tests and a browser-level check.',
+    playable: false,
+  },
+  {
+    id: 'accessible-ui',
+    stage: 'production',
+    title: 'Make it accessible',
+    description: 'Improve keyboard use, semantics, contrast, and screen-reader support.',
+    subject: 'Accessibility',
+    difficulty: 'Medium',
+    duration: '15 min',
+    task: 'Coming soon: audit and improve an existing interface.',
+    playable: false,
+  },
+  {
+    id: 'build-deploy',
+    stage: 'production',
+    title: 'Build and deploy',
+    description: 'Bundle your project and publish it for other people to use.',
+    subject: 'Tooling',
+    difficulty: 'Medium',
+    duration: '20 min',
+    task: 'Coming soon: build and deploy a frontend project.',
+    playable: false,
+  },
+]
+
+function loadCompletedRoadmapChallenges(): string[] {
+  const saved = localStorage.getItem('codework-roadmap-completed')
+  if (!saved) return []
+  try {
+    const parsed: unknown = JSON.parse(saved)
+    if (Array.isArray(parsed) && parsed.every((id) =>
+      typeof id === 'string' && roadmapChallenges.some((challenge) => challenge.id === id),
+    )) {
+      return parsed
+    }
+  } catch {
+    return []
+  }
+  return []
+}
+
 const skillQuestions: SkillQuestion[] = [
   {
     topic: 'Arrays',
@@ -137,7 +458,7 @@ function Icon({ name }: { name: 'spark' | 'flame' | 'target' | 'calendar' | 'cod
 }
 
 function App() {
-  const [page, setPage] = useState<'daily' | 'skill-check' | 'fix-bug'>('daily')
+  const [page, setPage] = useState<AppPage>('daily')
   const [code, setCode] = useState(() => localStorage.getItem('codework-daily-code') || starterCode)
   const [bugCode, setBugCode] = useState(() => localStorage.getItem('codework-fix-bug-code') || starterBugCode)
   const [results, setResults] = useState<TestResult[]>([])
@@ -164,9 +485,21 @@ function App() {
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null)
   const [skillAnswerXpAwarded, setSkillAnswerXpAwarded] = useState(false)
   const [completionXpAwarded, setCompletionXpAwarded] = useState(false)
+  const [completedRoadmapChallenges, setCompletedRoadmapChallenges] = useState(loadCompletedRoadmapChallenges)
+  const completedRoadmapRef = useRef(completedRoadmapChallenges)
+  const [selectedRoadmapId, setSelectedRoadmapId] = useState<string | null>(null)
+  const selectedRoadmapIdRef = useRef<string | null>(null)
+  const [roadmapCode, setRoadmapCode] = useState('')
+  const [roadmapResults, setRoadmapResults] = useState<TestResult[]>([])
+  const [roadmapPreviewKey, setRoadmapPreviewKey] = useState(0)
+  const [roadmapRunRequested, setRoadmapRunRequested] = useState(false)
+  const [roadmapHintVisible, setRoadmapHintVisible] = useState(false)
+  const [roadmapRewarded, setRoadmapRewarded] = useState(false)
 
-  const awardXp = useCallback((activity: string, amount: number) => {
-    const awardKey = `codework-xp-award:${dateKey}:${activity}`
+  const awardXp = useCallback((activity: string, amount: number, once = false) => {
+    const awardKey = once
+      ? `codework-xp-award:once:${activity}`
+      : `codework-xp-award:${dateKey}:${activity}`
     if (localStorage.getItem(awardKey) === 'true') return false
 
     localStorage.setItem(awardKey, 'true')
@@ -184,6 +517,12 @@ function App() {
   useEffect(() => {
     localStorage.setItem('codework-fix-bug-code', bugCode)
   }, [bugCode])
+
+  useEffect(() => {
+    if (selectedRoadmapId) {
+      localStorage.setItem(`codework-roadmap-code:${selectedRoadmapId}`, roadmapCode)
+    }
+  }, [roadmapCode, selectedRoadmapId])
 
   const preview = useMemo(() => `<!doctype html>
 <html>
@@ -262,9 +601,107 @@ function App() {
   </body>
 </html>`, [])
 
+  const roadmapRunner = useMemo(() => `<!doctype html>
+<html>
+  <body>
+    <script>
+      window.addEventListener('message', (event) => {
+        if (event.data?.type !== 'run-roadmap-challenge') return;
+        const { challengeId, code } = event.data;
+        let doc;
+        try {
+          doc = new DOMParser().parseFromString(code, 'text/html');
+          let results;
+          if (challengeId === 'html-first-page') {
+            results = [
+              { label: 'Add a page heading', passed: Boolean(doc.querySelector('h1')?.textContent.trim()), detail: 'Add a non-empty h1 element' },
+              { label: 'Write an introduction', passed: Boolean(doc.querySelector('p')?.textContent.trim()), detail: 'Add a non-empty p element' }
+            ];
+          } else if (challengeId === 'html-semantic-structure') {
+            results = [
+              { label: 'Add a header landmark', passed: Boolean(doc.querySelector('header')), detail: 'Use a header element for introductory content' },
+              { label: 'Add a main landmark', passed: Boolean(doc.querySelector('main')), detail: 'Place the main page content in main' },
+              { label: 'Add a footer landmark', passed: Boolean(doc.querySelector('footer')), detail: 'Use a footer element for closing content' }
+            ];
+          } else if (challengeId === 'html-image-alt') {
+            const image = doc.querySelector('img');
+            const altText = image?.getAttribute('alt')?.trim() || '';
+            results = [
+              { label: 'Keep an image with a source', passed: Boolean(image && image.getAttribute('src')?.trim()), detail: 'Keep the provided img element and its src attribute' },
+              { label: 'Describe the image for screen readers', passed: altText.length >= 5, detail: 'Add meaningful text to the image alt attribute' }
+            ];
+          } else if (challengeId === 'html-links') {
+            const link = doc.querySelector('a[href^="#"]');
+            const target = link?.getAttribute('href');
+            const targetId = target?.slice(1);
+            results = [
+              { label: 'Link to the About section', passed: Boolean(targetId === 'about' && doc.getElementById(targetId)), detail: 'Set the link href to #about' },
+              { label: 'Use clear link text', passed: Boolean(link && link.textContent.trim().length >= 3), detail: 'Add descriptive text between the anchor tags' }
+            ];
+          } else if (challengeId === 'html-lists') {
+            const items = Array.from(doc.querySelectorAll('ul > li'));
+            results = [
+              { label: 'Add at least three list items', passed: items.length >= 3, detail: 'Add three or more li elements inside the ul' },
+              { label: 'Give each item text', passed: items.length >= 3 && items.every((item) => Boolean(item.textContent?.trim())), detail: 'Make sure each list item has readable text' }
+            ];
+          } else if (challengeId === 'html-forms') {
+            const form = doc.querySelector('form');
+            const label = form?.querySelector('label[for]');
+            const input = form?.querySelector('input');
+            const button = form?.querySelector('button[type="submit"]');
+            results = [
+              { label: 'Connect the email label to its input', passed: Boolean(label && label.textContent.trim() && input && input.type === 'email' && label.htmlFor === input.id), detail: 'Use matching label for and input id values on an email input' },
+              { label: 'Add a submit button', passed: Boolean(button && button.textContent.trim()), detail: 'Add readable text to the submit button' }
+            ];
+          } else if (challengeId === 'css-profile-card') {
+            const card = doc.querySelector('.profile-card');
+            const styles = Array.from(doc.querySelectorAll('style')).map((style) => style.textContent || '').join('\\n');
+            const rule = styles.match(/\\.profile-card\\s*\\{([^}]*)\\}/);
+            results = [
+              { label: 'Keep the profile card content', passed: Boolean(card && card.querySelector('h1') && card.querySelector('p')), detail: 'Keep the profile-card element, heading, and paragraph' },
+              { label: 'Add card padding', passed: Boolean(rule && /padding\\s*:/.test(rule[1])), detail: 'Add a padding declaration to the .profile-card rule' },
+              { label: 'Round the card corners', passed: Boolean(rule && /border-radius\\s*:/.test(rule[1])), detail: 'Add a border-radius declaration to the .profile-card rule' }
+            ];
+          } else {
+            throw new Error('This roadmap challenge is not available yet.');
+          }
+          parent.postMessage({ type: 'roadmap-test-results', challengeId, results }, '*');
+        } catch (error) {
+          parent.postMessage({ type: 'roadmap-test-results', challengeId, results: [
+            { label: 'Challenge code runs', passed: false, detail: error instanceof Error ? error.message : String(error) }
+          ] }, '*');
+        }
+      });
+    </script>
+  </body>
+</html>`, [])
+
+  const selectedRoadmapChallenge = roadmapChallenges.find((challenge) => challenge.id === selectedRoadmapId)
+  const roadmapProgress = roadmapChallenges.filter((challenge) => completedRoadmapChallenges.includes(challenge.id)).length
+
   useEffect(() => {
     let celebrationTimer = 0
     const receive = (event: MessageEvent) => {
+      if (event.data?.type === 'roadmap-test-results') {
+        if (event.data.challengeId !== selectedRoadmapIdRef.current) return
+        const nextResults = event.data.results as TestResult[]
+        setRoadmapResults(nextResults)
+        if (nextResults.length > 0 && nextResults.every((result) => result.passed)) {
+          const challengeId = event.data.challengeId as string
+          if (!completedRoadmapRef.current.includes(challengeId)) {
+            const updated = [...completedRoadmapRef.current, challengeId]
+            completedRoadmapRef.current = updated
+            setCompletedRoadmapChallenges(updated)
+            localStorage.setItem('codework-roadmap-completed', JSON.stringify(updated))
+            setRoadmapRewarded(awardXp(`roadmap-${challengeId}`, 10, true))
+          } else {
+            setRoadmapRewarded(
+              localStorage.getItem(`codework-xp-award:once:roadmap-${challengeId}`) === 'true',
+            )
+          }
+        }
+        return
+      }
       if (event.data?.type === 'bug-test-results') {
         const nextResults = event.data.results as TestResult[]
         setBugResults(nextResults)
@@ -328,7 +765,6 @@ function App() {
   }, [bugCode, bugPreviewKey, bugRunRequested, page])
 
   const passedCount = results.filter((result) => result.passed).length
-
   const shareResult = async () => {
     const squares = results.length
       ? results.map((result) => result.passed ? '🟩' : '🟥').join('')
@@ -345,6 +781,37 @@ function App() {
   const resetBugCode = () => {
     setBugCode(starterBugCode)
     setBugResults([])
+  }
+  const openRoadmapChallenge = (challenge: RoadmapChallenge) => {
+    const index = roadmapChallenges.findIndex((item) => item.id === challenge.id)
+    const previousChallenge = roadmapChallenges[index - 1]
+    if (!challenge.playable || (previousChallenge && !completedRoadmapRef.current.includes(previousChallenge.id))) return
+
+    selectedRoadmapIdRef.current = challenge.id
+    setSelectedRoadmapId(challenge.id)
+    setRoadmapCode(
+      localStorage.getItem(`codework-roadmap-code:${challenge.id}`) || challenge.starterCode || '',
+    )
+    setRoadmapResults([])
+    setRoadmapHintVisible(false)
+    setRoadmapRewarded(localStorage.getItem(`codework-xp-award:once:roadmap-${challenge.id}`) === 'true')
+    setRoadmapPreviewKey((key) => key + 1)
+  }
+  const backToRoadmap = () => {
+    selectedRoadmapIdRef.current = null
+    setSelectedRoadmapId(null)
+    setRoadmapResults([])
+  }
+  const runRoadmapChallenge = () => {
+    if (!selectedRoadmapChallenge) return
+    setRoadmapResults([])
+    setRoadmapRunRequested(true)
+    setRoadmapPreviewKey((key) => key + 1)
+  }
+  const resetRoadmapCode = () => {
+    if (!selectedRoadmapChallenge) return
+    setRoadmapCode(selectedRoadmapChallenge.starterCode || '')
+    setRoadmapResults([])
   }
 
   const startSkillCheck = () => {
@@ -393,7 +860,7 @@ function App() {
             <button type="button" className={`nav-item ${page === 'daily' ? 'active' : ''}`} aria-current={page === 'daily' ? 'page' : undefined} onClick={() => setPage('daily')}><Icon name="spark" /><span>Daily warm-up</span></button>
             <button type="button" className={`nav-item ${page === 'skill-check' ? 'active' : ''}`} aria-current={page === 'skill-check' ? 'page' : undefined} onClick={() => setPage('skill-check')}><Icon name="target" /><span>Skill check</span></button>
             <button type="button" className={`nav-item ${page === 'fix-bug' ? 'active' : ''}`} aria-current={page === 'fix-bug' ? 'page' : undefined} onClick={() => setPage('fix-bug')}><Icon name="code" /><span>Fix a bug</span></button>
-            <a className="nav-item" href="#"><Icon name="calendar" /><span>Challenges</span></a>
+            <button type="button" className={`nav-item ${page === 'challenges' ? 'active' : ''}`} aria-current={page === 'challenges' ? 'page' : undefined} onClick={() => setPage('challenges')}><Icon name="calendar" /><span>Challenges</span></button>
           </nav>
         </div>
 
@@ -413,19 +880,44 @@ function App() {
         <header className="topbar">
           <div>
             <p className="eyebrow">
-              {page === 'daily' ? 'DAILY WARM-UP' : page === 'skill-check' ? 'UNRUST SKILL CHECK' : 'FIX THE BUG'}
+              {page === 'daily'
+                ? 'DAILY WARM-UP'
+                : page === 'skill-check'
+                  ? 'UNRUST SKILL CHECK'
+                  : page === 'fix-bug'
+                    ? 'FIX THE BUG'
+                    : selectedRoadmapChallenge
+                      ? `${selectedRoadmapChallenge.subject.toUpperCase()} ROADMAP`
+                      : 'LEARNING ROADMAP'}
             </p>
             <h1>
-              {page === 'daily' ? "Today's challenge" : page === 'skill-check' ? 'Find your sharp edges' : 'Debug a function'}
+              {page === 'daily'
+                ? "Today's challenge"
+                : page === 'skill-check'
+                  ? 'Find your sharp edges'
+                  : page === 'fix-bug'
+                    ? 'Debug a function'
+                    : selectedRoadmapChallenge?.title || 'Your learning roadmap'}
             </h1>
           </div>
           <div className="top-actions">
             <div className="xp-pill" aria-label={`${xp} experience points`}><Icon name="spark" /><strong>{xp} XP</strong></div>
-            {page !== 'skill-check' && (
+            {(page === 'daily' || page === 'fix-bug' || (page === 'challenges' && selectedRoadmapChallenge !== undefined)) && (
               <>
-                <button className="icon-button" type="button" aria-label="Reset code" onClick={page === 'daily' ? resetCode : resetBugCode}><Icon name="reset" /></button>
-                <button className="run-button" type="button" onClick={page === 'daily' ? runCode : runBugCode}>
-                  <Icon name="play" /> {page === 'daily' ? 'Run code' : 'Run tests'} <kbd>⌘ ↵</kbd>
+                <button
+                  className="icon-button"
+                  type="button"
+                  aria-label="Reset code"
+                  onClick={page === 'daily' ? resetCode : page === 'fix-bug' ? resetBugCode : resetRoadmapCode}
+                >
+                  <Icon name="reset" />
+                </button>
+                <button
+                  className="run-button"
+                  type="button"
+                  onClick={page === 'daily' ? runCode : page === 'fix-bug' ? runBugCode : runRoadmapChallenge}
+                >
+                  <Icon name="play" /> {page === 'daily' ? 'Run code' : 'Run checks'} <kbd>⌘ ↵</kbd>
                 </button>
               </>
             )}
@@ -688,7 +1180,7 @@ function App() {
               </div>
             )}
           </section>
-        ) : (
+        ) : page === 'fix-bug' ? (
           <section className="challenge-grid bug-challenge-grid">
             <article className="challenge-card">
               <div className="challenge-meta">
@@ -788,6 +1280,184 @@ function App() {
               aria-hidden="true"
               tabIndex={-1}
             />
+          </section>
+        ) : page === 'challenges' && selectedRoadmapChallenge ? (
+          <section className="roadmap-detail">
+            <button type="button" className="roadmap-back-button" onClick={backToRoadmap}>
+              <span aria-hidden="true">←</span> Back to roadmap
+            </button>
+            <div className="challenge-grid roadmap-challenge-grid">
+              <article className="challenge-card">
+                <div className="challenge-meta">
+                  <span className="topic-badge">{selectedRoadmapChallenge.subject}</span>
+                  <span className="difficulty"><span /> {selectedRoadmapChallenge.difficulty.toUpperCase()}</span>
+                  <span className="duration"><Icon name="clock" /> {selectedRoadmapChallenge.duration}</span>
+                </div>
+                <p className="roadmap-step-label">
+                  {roadmapStages.find((stage) => stage.id === selectedRoadmapChallenge.stage)?.title} · STEP {roadmapChallenges.findIndex((challenge) => challenge.id === selectedRoadmapChallenge.id) + 1}
+                </p>
+                <h2>{selectedRoadmapChallenge.title}</h2>
+                <p className="prompt">{selectedRoadmapChallenge.task}</p>
+                {selectedRoadmapChallenge.hint && (
+                  <div className="hint-section">
+                    <button type="button" className="hint-button" onClick={() => setRoadmapHintVisible((visible) => !visible)}>
+                      <Icon name="hint" /> {roadmapHintVisible ? 'Hide hint' : 'Need a hint?'}
+                    </button>
+                    {roadmapHintVisible && <p className="hint-copy">{selectedRoadmapChallenge.hint}</p>}
+                  </div>
+                )}
+                <div className="editor-panel">
+                  <div className="editor-toolbar">
+                    <span><span className="language-dot html-dot" /> solution.html</span>
+                    <span>HTML</span>
+                  </div>
+                  <Editor
+                    height="340px"
+                    defaultLanguage="html"
+                    theme="codework-light"
+                    value={roadmapCode}
+                    onChange={(value) => setRoadmapCode(value || '')}
+                    beforeMount={(monaco) => {
+                      monaco.editor.defineTheme('codework-light', {
+                        base: 'vs',
+                        inherit: true,
+                        rules: [],
+                        colors: {
+                          'editor.background': '#fbfcfe',
+                          'editorLineNumber.foreground': '#9aa3b2',
+                          'editor.lineHighlightBackground': '#f3f5f8',
+                        },
+                      })
+                    }}
+                    options={{
+                      minimap: { enabled: false },
+                      fontSize: 13,
+                      lineHeight: 21,
+                      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                      scrollBeyondLastLine: false,
+                      padding: { top: 16 },
+                      tabSize: 2,
+                      automaticLayout: true,
+                      overviewRulerLanes: 0,
+                      lineNumbersMinChars: 3,
+                    }}
+                  />
+                </div>
+              </article>
+              <aside className="results-column roadmap-results-column">
+                <section className="preview-card">
+                  <div className="panel-heading"><h3>Page preview</h3><span>Sandboxed</span></div>
+                  <iframe
+                    title="Roadmap challenge preview"
+                    sandbox="allow-scripts"
+                    srcDoc={roadmapCode}
+                    key={selectedRoadmapId}
+                  />
+                </section>
+                <section className="tests-card">
+                  <div className="panel-heading">
+                    <h3>Challenge checks</h3>
+                    {roadmapResults.length > 0 && <span className={roadmapResults.every((result) => result.passed) ? 'all-passed' : ''}>{roadmapResults.filter((result) => result.passed).length}/{roadmapResults.length} passed</span>}
+                  </div>
+                  {roadmapResults.length === 0 ? (
+                    <div className="tests-empty">
+                      <div className="tests-empty-icon"><Icon name="code" /></div>
+                      <p>Run checks when you&apos;re ready</p>
+                    </div>
+                  ) : (
+                    <div className="test-list" aria-live="polite">
+                      {roadmapResults.map((result) => (
+                        <div className={`test-row ${result.passed ? 'passed' : 'failed'}`} key={result.label}>
+                          <span className="test-status"><Icon name={result.passed ? 'check' : 'reset'} /></span>
+                          <div><strong>{result.label}</strong><span>{result.detail}</span></div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {roadmapResults.length > 0 && roadmapResults.every((result) => result.passed) && (
+                    <div className="reward-banner">
+                      <div className="reward-icon"><Icon name="spark" /></div>
+                      <div className="reward-copy"><strong>Challenge complete!</strong><span>{roadmapRewarded ? 'You earned 10 XP' : 'Step saved to your roadmap'}</span></div>
+                      <span className="reward-points">{roadmapRewarded ? '+10 XP' : 'Done'}</span>
+                    </div>
+                  )}
+                </section>
+              </aside>
+            </div>
+            <iframe
+              className="sandbox-runner"
+              id="roadmap-test-runner"
+              title="Sandboxed roadmap challenge tests"
+              sandbox="allow-scripts"
+              srcDoc={roadmapRunner}
+              key={roadmapPreviewKey}
+              onLoad={(event) => {
+                if (!roadmapRunRequested || !selectedRoadmapChallenge) return
+                event.currentTarget.contentWindow?.postMessage({
+                  type: 'run-roadmap-challenge',
+                  challengeId: selectedRoadmapChallenge.id,
+                  code: roadmapCode,
+                }, '*')
+                setRoadmapRunRequested(false)
+              }}
+              aria-hidden="true"
+              tabIndex={-1}
+            />
+          </section>
+        ) : (
+          <section className="roadmap-page">
+            <div className="roadmap-overview">
+              <div className="roadmap-overview-copy">
+                <span className="skill-overline"><Icon name="target" /> YOUR FRONTEND LEARNING PATH</span>
+                <h2>Start with the building blocks. Grow into frameworks.</h2>
+                <p>Each challenge is its own small project. Complete a step to unlock the next one and build your skills in order.</p>
+              </div>
+              <div className="roadmap-progress-summary">
+                <strong>{roadmapProgress}<span> / {roadmapChallenges.length}</span></strong>
+                <span>steps completed</span>
+                <div className="roadmap-progress-track"><span style={{ width: `${(roadmapProgress / roadmapChallenges.length) * 100}%` }} /></div>
+              </div>
+            </div>
+            {roadmapStages.map((stage, stageIndex) => {
+              const stageChallenges = roadmapChallenges.filter((challenge) => challenge.stage === stage.id)
+              return (
+                <section className="roadmap-stage" key={stage.id}>
+                  <header className="roadmap-stage-header">
+                    <span>STAGE {String(stageIndex + 1).padStart(2, '0')}</span>
+                    <div><h2>{stage.title}</h2><p>{stage.description}</p></div>
+                  </header>
+                  <div className="roadmap-steps">
+                    {stageChallenges.map((challenge) => {
+                      const index = roadmapChallenges.findIndex((item) => item.id === challenge.id)
+                      const previous = roadmapChallenges[index - 1]
+                      const isComplete = completedRoadmapChallenges.includes(challenge.id)
+                      const isUnlocked = challenge.playable && (!previous || completedRoadmapChallenges.includes(previous.id))
+                      const status = isComplete ? 'Completed' : !challenge.playable ? 'Coming soon' : isUnlocked ? 'Ready' : 'Locked'
+                      return (
+                        <article className={`roadmap-node ${isComplete ? 'roadmap-complete' : ''} ${isUnlocked ? 'roadmap-unlocked' : 'roadmap-locked'}`} key={challenge.id}>
+                          <div className="roadmap-node-number">{isComplete ? <Icon name="check" /> : String(index + 1).padStart(2, '0')}</div>
+                          <div className="roadmap-node-content">
+                            <div className="roadmap-node-meta"><span>{challenge.subject}</span><span>{challenge.duration}</span><span>{challenge.difficulty}</span></div>
+                            <h3>{challenge.title}</h3>
+                            <p>{challenge.description}</p>
+                          </div>
+                          <div className="roadmap-node-action">
+                            <span className={`roadmap-node-status ${isComplete ? 'complete' : ''}`}>{status}</span>
+                            <button
+                              type="button"
+                              disabled={!isUnlocked}
+                              onClick={() => openRoadmapChallenge(challenge)}
+                            >
+                              {isComplete ? 'Review' : isUnlocked ? 'Start' : challenge.playable ? 'Locked' : 'Coming soon'}
+                            </button>
+                          </div>
+                        </article>
+                      )
+                    })}
+                  </div>
+                </section>
+              )
+            })}
           </section>
         )}
       </main>
