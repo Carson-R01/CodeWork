@@ -9,6 +9,7 @@ CodeWork is a daily coding warm-up app for practicing JavaScript in a focused, l
 - Hints and a shareable completion result
 - XP rewards for completing warm-ups and skill-check activities, saved locally in the browser
 - Five-topic skill check with a personalized practice plan
+- Fix-the-bug challenge with sandboxed tests and XP rewards
 - Responsive layout
 
 ## Getting started

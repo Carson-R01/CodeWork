@@ -103,6 +103,10 @@ const starterCode = `function sumPositive(numbers) {
 
 }`
 
+const starterBugCode = `function isEven(number) {
+  return number % 2 === 1;
+}`
+
 const now = new Date()
 const dateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 const today = new Date().toLocaleDateString('en-US', {
@@ -133,12 +137,21 @@ function Icon({ name }: { name: 'spark' | 'flame' | 'target' | 'calendar' | 'cod
 }
 
 function App() {
-  const [page, setPage] = useState<'daily' | 'skill-check'>('daily')
+  const [page, setPage] = useState<'daily' | 'skill-check' | 'fix-bug'>('daily')
   const [code, setCode] = useState(() => localStorage.getItem('codework-daily-code') || starterCode)
+  const [bugCode, setBugCode] = useState(() => localStorage.getItem('codework-fix-bug-code') || starterBugCode)
   const [results, setResults] = useState<TestResult[]>([])
+  const [bugResults, setBugResults] = useState<TestResult[]>([])
   const [hintVisible, setHintVisible] = useState(false)
+  const [bugHintVisible, setBugHintVisible] = useState(false)
   const [previewKey, setPreviewKey] = useState(0)
+  const [bugPreviewKey, setBugPreviewKey] = useState(0)
+  const [bugRunRequested, setBugRunRequested] = useState(false)
   const [completed, setCompleted] = useState(() => localStorage.getItem('codework-daily-complete') === dateKey)
+  const [bugCompleted, setBugCompleted] = useState(() => localStorage.getItem('codework-fix-bug-complete') === dateKey)
+  const [bugRewarded, setBugRewarded] = useState(() =>
+    localStorage.getItem(`codework-xp-award:${dateKey}:fix-bug-is-even`) === 'true',
+  )
   const [xp, setXp] = useState(() => Math.max(0, Number(localStorage.getItem('codework-xp')) || 0))
   const xpRef = useRef(xp)
   const [celebrating, setCelebrating] = useState(false)
@@ -167,6 +180,10 @@ function App() {
   useEffect(() => {
     localStorage.setItem('codework-daily-code', code)
   }, [code])
+
+  useEffect(() => {
+    localStorage.setItem('codework-fix-bug-code', bugCode)
+  }, [bugCode])
 
   const preview = useMemo(() => `<!doctype html>
 <html>
@@ -219,13 +236,53 @@ function App() {
   </body>
 </html>`, [])
 
+  const bugRunner = useMemo(() => `<!doctype html>
+<html>
+  <body>
+    <script>
+      window.addEventListener('message', (event) => {
+        if (event.data?.type !== 'run-bug-code') return;
+        try {
+          const api = new Function(event.data.code + '; return typeof isEven === "function" ? { isEven } : {};')();
+          if (!api.isEven) throw new Error('Define an isEven function.');
+          const results = [
+            { label: 'Recognizes positive even numbers', passed: api.isEven(4) === true, detail: 'isEven(4) should return true' },
+            { label: 'Rejects odd numbers', passed: api.isEven(7) === false, detail: 'isEven(7) should return false' },
+            { label: 'Handles zero', passed: api.isEven(0) === true, detail: 'isEven(0) should return true' },
+            { label: 'Handles negative even numbers', passed: api.isEven(-2) === true, detail: 'isEven(-2) should return true' }
+          ];
+          parent.postMessage({ type: 'bug-test-results', results }, '*');
+        } catch (error) {
+          parent.postMessage({ type: 'bug-test-results', results: [
+            { label: 'Code runs', passed: false, detail: error instanceof Error ? error.message : String(error) }
+          ] }, '*');
+        }
+      });
+    </script>
+  </body>
+</html>`, [])
+
   useEffect(() => {
     let celebrationTimer = 0
     const receive = (event: MessageEvent) => {
-      if (event.data?.type !== 'test-results') return
-      const nextResults = event.data.results as TestResult[]
-      setResults(nextResults)
-      if (nextResults.length > 1 && nextResults.every((result) => result.passed)) {
+      if (event.data?.type === 'bug-test-results') {
+        const nextResults = event.data.results as TestResult[]
+        setBugResults(nextResults)
+        if (nextResults.length > 1 && nextResults.every((result) => result.passed)) {
+          if (localStorage.getItem('codework-fix-bug-complete') !== dateKey) {
+            localStorage.setItem('codework-fix-bug-complete', dateKey)
+            setBugCompleted(true)
+            setBugRewarded(awardXp('fix-bug-is-even', 15))
+          } else {
+            setBugCompleted(true)
+          }
+        }
+        return
+      }
+      if (event.data?.type === 'test-results') {
+        const nextResults = event.data.results as TestResult[]
+        setResults(nextResults)
+        if (nextResults.length > 1 && nextResults.every((result) => result.passed)) {
         if (localStorage.getItem('codework-daily-complete') === dateKey) {
           setCompleted(true)
           return
@@ -236,6 +293,7 @@ function App() {
         setCelebrating(true)
         window.clearTimeout(celebrationTimer)
         celebrationTimer = window.setTimeout(() => setCelebrating(false), 2400)
+        }
       }
     }
     window.addEventListener('message', receive)
@@ -252,11 +310,22 @@ function App() {
 
   useEffect(() => {
     const frame = document.querySelector<HTMLIFrameElement>('#challenge-preview')
-    if (!frame) return
+    if (!frame || page !== 'daily') return
     const send = () => frame.contentWindow?.postMessage({ type: 'run-code', code }, '*')
     const timer = window.setTimeout(send, 100)
     return () => window.clearTimeout(timer)
-  }, [code, previewKey])
+  }, [code, previewKey, page])
+
+  useEffect(() => {
+    const frame = document.querySelector<HTMLIFrameElement>('#bug-challenge-runner')
+    if (!frame || page !== 'fix-bug' || !bugRunRequested) return
+    const send = () => {
+      frame.contentWindow?.postMessage({ type: 'run-bug-code', code: bugCode }, '*')
+      setBugRunRequested(false)
+    }
+    const timer = window.setTimeout(send, 100)
+    return () => window.clearTimeout(timer)
+  }, [bugCode, bugPreviewKey, bugRunRequested, page])
 
   const passedCount = results.filter((result) => result.passed).length
 
@@ -268,6 +337,15 @@ function App() {
   }
 
   const resetCode = () => setCode(starterCode)
+  const runBugCode = () => {
+    setBugResults([])
+    setBugRunRequested(true)
+    setBugPreviewKey((key) => key + 1)
+  }
+  const resetBugCode = () => {
+    setBugCode(starterBugCode)
+    setBugResults([])
+  }
 
   const startSkillCheck = () => {
     setSkillAnswers([])
@@ -314,7 +392,7 @@ function App() {
           <nav className="main-nav" aria-label="Main navigation">
             <button type="button" className={`nav-item ${page === 'daily' ? 'active' : ''}`} aria-current={page === 'daily' ? 'page' : undefined} onClick={() => setPage('daily')}><Icon name="spark" /><span>Daily warm-up</span></button>
             <button type="button" className={`nav-item ${page === 'skill-check' ? 'active' : ''}`} aria-current={page === 'skill-check' ? 'page' : undefined} onClick={() => setPage('skill-check')}><Icon name="target" /><span>Skill check</span></button>
-            <a className="nav-item" href="#"><Icon name="code" /><span>Fix a bug</span></a>
+            <button type="button" className={`nav-item ${page === 'fix-bug' ? 'active' : ''}`} aria-current={page === 'fix-bug' ? 'page' : undefined} onClick={() => setPage('fix-bug')}><Icon name="code" /><span>Fix a bug</span></button>
             <a className="nav-item" href="#"><Icon name="calendar" /><span>Challenges</span></a>
           </nav>
         </div>
@@ -334,15 +412,21 @@ function App() {
       <main className="main-content">
         <header className="topbar">
           <div>
-            <p className="eyebrow">{page === 'daily' ? 'DAILY WARM-UP' : 'UNRUST SKILL CHECK'}</p>
-            <h1>{page === 'daily' ? "Today's challenge" : 'Find your sharp edges'}</h1>
+            <p className="eyebrow">
+              {page === 'daily' ? 'DAILY WARM-UP' : page === 'skill-check' ? 'UNRUST SKILL CHECK' : 'FIX THE BUG'}
+            </p>
+            <h1>
+              {page === 'daily' ? "Today's challenge" : page === 'skill-check' ? 'Find your sharp edges' : 'Debug a function'}
+            </h1>
           </div>
           <div className="top-actions">
             <div className="xp-pill" aria-label={`${xp} experience points`}><Icon name="spark" /><strong>{xp} XP</strong></div>
-            {page === 'daily' && (
+            {page !== 'skill-check' && (
               <>
-                <button className="icon-button" type="button" aria-label="Reset code" onClick={resetCode}><Icon name="reset" /></button>
-                <button className="run-button" type="button" onClick={runCode}><Icon name="play" /> Run code <kbd>⌘ ↵</kbd></button>
+                <button className="icon-button" type="button" aria-label="Reset code" onClick={page === 'daily' ? resetCode : resetBugCode}><Icon name="reset" /></button>
+                <button className="run-button" type="button" onClick={page === 'daily' ? runCode : runBugCode}>
+                  <Icon name="play" /> {page === 'daily' ? 'Run code' : 'Run tests'} <kbd>⌘ ↵</kbd>
+                </button>
               </>
             )}
           </div>
@@ -462,7 +546,7 @@ function App() {
             </section>
           </aside>
         </section>
-        ) : (
+        ) : page === 'skill-check' ? (
           <section className="skill-page">
             {skillStage === 'intro' && (
               <div className="skill-intro-grid">
@@ -603,6 +687,107 @@ function App() {
                 </aside>
               </div>
             )}
+          </section>
+        ) : (
+          <section className="challenge-grid bug-challenge-grid">
+            <article className="challenge-card">
+              <div className="challenge-meta">
+                <span className="topic-badge">JavaScript</span>
+                <span className="difficulty"><span /> DEBUG</span>
+                <span className="duration"><Icon name="clock" /> 5 min</span>
+              </div>
+              <h2>Find the even-number bug</h2>
+              <p className="prompt">This function returns <code>true</code> for odd numbers instead of even ones. Fix it so it correctly identifies even integers.</p>
+              <div className="example bug-example">
+                <span>Expected</span>
+                <code>isEven(4) <b>→</b> true</code>
+                <code>isEven(7) <b>→</b> false</code>
+              </div>
+              <div className="hint-section">
+                <button type="button" className="hint-button" onClick={() => setBugHintVisible((visible) => !visible)}>
+                  <Icon name="hint" /> {bugHintVisible ? 'Hide hint' : 'Need a hint?'}
+                </button>
+                {bugHintVisible && <p className="hint-copy">The remainder of an even integer divided by 2 is <code>0</code>.</p>}
+              </div>
+              <div className="editor-panel">
+                <div className="editor-toolbar">
+                  <span><span className="language-dot" /> bug.js</span>
+                  <span>JavaScript</span>
+                </div>
+                <Editor
+                  height="310px"
+                  defaultLanguage="javascript"
+                  theme="codework-light"
+                  value={bugCode}
+                  onChange={(value) => setBugCode(value || '')}
+                  beforeMount={(monaco) => {
+                    monaco.editor.defineTheme('codework-light', {
+                      base: 'vs',
+                      inherit: true,
+                      rules: [],
+                      colors: {
+                        'editor.background': '#fbfcfe',
+                        'editorLineNumber.foreground': '#9aa3b2',
+                        'editor.lineHighlightBackground': '#f3f5f8',
+                      },
+                    })
+                  }}
+                  options={{
+                    minimap: { enabled: false },
+                    fontSize: 14,
+                    lineHeight: 22,
+                    fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                    scrollBeyondLastLine: false,
+                    padding: { top: 16 },
+                    tabSize: 2,
+                    automaticLayout: true,
+                    overviewRulerLanes: 0,
+                    lineNumbersMinChars: 3,
+                  }}
+                />
+              </div>
+            </article>
+            <aside className="results-column bug-results-column">
+              <section className="tests-card">
+                <div className="panel-heading">
+                  <h3>Bug checks</h3>
+                  {bugResults.length > 0 && <span className={bugResults.every((result) => result.passed) ? 'all-passed' : ''}>{bugResults.filter((result) => result.passed).length}/{bugResults.length} passed</span>}
+                </div>
+                {bugResults.length === 0 ? (
+                  <div className="tests-empty">
+                    <div className="tests-empty-icon"><Icon name="code" /></div>
+                    <p>Run the tests to check your fix</p>
+                  </div>
+                ) : (
+                  <div className="test-list" aria-live="polite">
+                    {bugResults.map((result) => (
+                      <div className={`test-row ${result.passed ? 'passed' : 'failed'}`} key={result.label}>
+                        <span className="test-status"><Icon name={result.passed ? 'check' : 'reset'} /></span>
+                        <div><strong>{result.label}</strong><span>{result.detail}</span></div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {bugCompleted && bugResults.length > 0 && bugResults.every((result) => result.passed) && (
+                  <div className="reward-banner">
+                    <div className="reward-icon"><Icon name="spark" /></div>
+                    <div className="reward-copy"><strong>Bug fixed!</strong><span>{bugRewarded ? 'Daily reward claimed' : 'You solved it today'}</span></div>
+                    <span className="reward-points">{bugRewarded ? '+15 XP' : 'Done'}</span>
+                  </div>
+                )}
+              </section>
+              <p className="bug-sandbox-note"><Icon name="check" /> Your code runs in an isolated sandbox. Fix the bug, then run all four checks.</p>
+            </aside>
+            <iframe
+              className="sandbox-runner"
+              id="bug-challenge-runner"
+              title="Sandboxed bug challenge test runner"
+              sandbox="allow-scripts"
+              srcDoc={bugRunner}
+              key={bugPreviewKey}
+              aria-hidden="true"
+              tabIndex={-1}
+            />
           </section>
         )}
       </main>
