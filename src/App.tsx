@@ -49,6 +49,35 @@ type RoadmapSectionQuestion = {
   explanation: string
 }
 
+type FunctionCheck = {
+  label: string
+  input: unknown
+  expected: unknown
+  detail: string
+}
+
+type DailyWarmupChallenge = {
+  id: string
+  title: string
+  prompt: string
+  example: string
+  functionName: string
+  starterCode: string
+  hint: string
+  tests: FunctionCheck[]
+}
+
+type BugFixChallenge = {
+  id: string
+  title: string
+  description: string
+  functionName: string
+  starterCode: string
+  hint: string
+  examples: { input: string; output: string }[]
+  tests: FunctionCheck[]
+}
+
 const ROADMAP_TEST_QUESTION_COUNT = 5
 const ROADMAP_TEST_PASS_SCORE = 3
 
@@ -813,21 +842,209 @@ function loadSavedSkillAnswers(): number[] | null {
   return null
 }
 
-const starterCode = `function sumPositive(numbers) {
-  // Keep only positive numbers, then return their sum.
+const dailyWarmupChallenges: DailyWarmupChallenge[] = [
+  {
+    id: 'sum-positive',
+    title: 'Sum only the positive numbers',
+    prompt: 'Write a function that receives an array of numbers and returns the sum of all positive values.',
+    example: 'sumPositive([1, -4, 3, 8]) → 12',
+    functionName: 'sumPositive',
+    starterCode: 'function sumPositive(numbers) {\n  // Keep positive numbers and add them together.\n\n}',
+    hint: 'Start with a total of 0, then add a number only when it is greater than 0.',
+    tests: [
+      { label: 'Adds positive numbers', input: [1, -4, 3, 8], expected: 12, detail: 'The positive values add up to 12.' },
+      { label: 'Ignores negative numbers', input: [-2, -7, -1], expected: 0, detail: 'An array with no positive values adds up to 0.' },
+      { label: 'Handles an empty array', input: [], expected: 0, detail: 'An empty array has a sum of 0.' },
+    ],
+  },
+  {
+    id: 'count-vowels',
+    title: 'Count the vowels',
+    prompt: 'Write a function that counts the vowels (a, e, i, o, u) in a piece of text. Treat uppercase and lowercase letters the same.',
+    example: 'countVowels("CodeWork") → 3',
+    functionName: 'countVowels',
+    starterCode: 'function countVowels(text) {\n  // Count each a, e, i, o, and u in the text.\n\n}',
+    hint: 'Convert the text to lowercase first. You can scan the letters one at a time and increase a counter when a letter is a vowel.',
+    tests: [
+      { label: 'Counts vowels in mixed text', input: 'CodeWork', expected: 3, detail: 'CodeWork contains three vowels.' },
+      { label: 'Counts uppercase vowels', input: 'AEIOU', expected: 5, detail: 'All five uppercase vowels should count.' },
+      { label: 'Handles text with no vowels', input: 'rhythm', expected: 0, detail: 'There are no a, e, i, o, or u letters in rhythm.' },
+    ],
+  },
+  {
+    id: 'double-numbers',
+    title: 'Double every number',
+    prompt: 'Write a function that returns a new array where every number is multiplied by two.',
+    example: 'doubleNumbers([2, -3, 5]) → [4, -6, 10]',
+    functionName: 'doubleNumbers',
+    starterCode: 'function doubleNumbers(numbers) {\n  // Return a new array with each value doubled.\n\n}',
+    hint: 'Use the array map method to make a new value from each number.',
+    tests: [
+      { label: 'Doubles each value', input: [2, -3, 5], expected: [4, -6, 10], detail: 'Multiply each number by 2 and keep the same order.' },
+      { label: 'Handles zero', input: [0, 4], expected: [0, 8], detail: 'Zero stays zero and 4 becomes 8.' },
+      { label: 'Handles an empty array', input: [], expected: [], detail: 'There are no values to double.' },
+    ],
+  },
+  {
+    id: 'palindrome-check',
+    title: 'Check for a palindrome',
+    prompt: 'Write a function that returns true when text reads the same forward and backward. Ignore spaces and letter case.',
+    example: 'isPalindrome("Never odd or even") → true',
+    functionName: 'isPalindrome',
+    starterCode: 'function isPalindrome(text) {\n  // Normalize the text, then compare it with its reverse.\n\n}',
+    hint: 'Make a lowercase copy without spaces. Compare that copy with the same characters in reverse order.',
+    tests: [
+      { label: 'Recognizes a palindrome phrase', input: 'Never odd or even', expected: true, detail: 'Ignoring spaces and case, this phrase reads the same both ways.' },
+      { label: 'Rejects ordinary words', input: 'hello', expected: false, detail: 'hello is different when reversed.' },
+      { label: 'Handles one character', input: 'A', expected: true, detail: 'A single character reads the same both ways.' },
+    ],
+  },
+  {
+    id: 'get-initials',
+    title: 'Find the initials',
+    prompt: 'Write a function that returns the uppercase first letter of each name in a person’s full name.',
+    example: 'getInitials("ada lovelace") → "AL"',
+    functionName: 'getInitials',
+    starterCode: 'function getInitials(name) {\n  // Find the first letter of each word and join them.\n\n}',
+    hint: 'Trim the name, split it into words, take the first character from each word, then uppercase the result.',
+    tests: [
+      { label: 'Finds initials from two words', input: 'ada lovelace', expected: 'AL', detail: 'The first letters are A and L.' },
+      { label: 'Handles a single name', input: 'Cher', expected: 'C', detail: 'A single word has one initial.' },
+      { label: 'Ignores extra spaces', input: '  Jamie   Chen ', expected: 'JC', detail: 'Extra spaces should not create blank initials.' },
+    ],
+  },
+  {
+    id: 'longest-word',
+    title: 'Find the longest word',
+    prompt: 'Write a function that returns the longest word in a sentence. If there is a tie, return the first longest word.',
+    example: 'findLongestWord("Learn to build web apps") → "build"',
+    functionName: 'findLongestWord',
+    starterCode: 'function findLongestWord(sentence) {\n  // Split the sentence into words and keep the longest one.\n\n}',
+    hint: 'Keep track of the longest word seen so far as you look through the words.',
+    tests: [
+      { label: 'Finds a longest word', input: 'Learn to build web apps', expected: 'build', detail: 'build is the longest word in this sentence.' },
+      { label: 'Keeps the first word in a tie', input: 'bright planet sky', expected: 'bright', detail: 'bright and planet tie, so return the first one.' },
+      { label: 'Handles an empty sentence', input: '', expected: '', detail: 'There is no longest word in empty text.' },
+    ],
+  },
+  {
+    id: 'remove-duplicates',
+    title: 'Remove duplicate numbers',
+    prompt: 'Write a function that returns the unique numbers from an array, keeping their original order.',
+    example: 'removeDuplicates([2, 1, 2, 3, 1]) → [2, 1, 3]',
+    functionName: 'removeDuplicates',
+    starterCode: 'function removeDuplicates(numbers) {\n  // Keep the first occurrence of each number.\n\n}',
+    hint: 'A Set remembers values it has already seen. You can use one to filter repeated values.',
+    tests: [
+      { label: 'Removes repeated values', input: [2, 1, 2, 3, 1], expected: [2, 1, 3], detail: 'Keep only the first occurrence of each number.' },
+      { label: 'Preserves unique values', input: [4, 5, 6], expected: [4, 5, 6], detail: 'An array without duplicates should stay the same.' },
+      { label: 'Handles an empty array', input: [], expected: [], detail: 'An empty array has no duplicates.' },
+    ],
+  },
+]
 
-}`
+const bugFixChallenges: BugFixChallenge[] = [
+  {
+    id: 'is-even',
+    title: 'Find the even-number bug',
+    description: 'This function returns true for odd numbers instead of even ones. Fix it so it correctly identifies even integers.',
+    functionName: 'isEven',
+    starterCode: 'function isEven(number) {\n  return number % 2 === 1;\n}',
+    hint: 'The remainder of an even integer divided by 2 is 0.',
+    examples: [{ input: 'isEven(4)', output: 'true' }, { input: 'isEven(7)', output: 'false' }],
+    tests: [
+      { label: 'Recognizes positive even numbers', input: 4, expected: true, detail: 'isEven(4) should return true.' },
+      { label: 'Rejects odd numbers', input: 7, expected: false, detail: 'isEven(7) should return false.' },
+      { label: 'Handles zero', input: 0, expected: true, detail: 'Zero is even.' },
+      { label: 'Handles negative even numbers', input: -2, expected: true, detail: 'Negative even integers are still even.' },
+    ],
+  },
+  {
+    id: 'square-number',
+    title: 'Fix the square function',
+    description: 'This function adds two to a number instead of multiplying the number by itself.',
+    functionName: 'square',
+    starterCode: 'function square(number) {\n  return number + 2;\n}',
+    hint: 'A square is a number multiplied by itself.',
+    examples: [{ input: 'square(3)', output: '9' }, { input: 'square(-4)', output: '16' }],
+    tests: [
+      { label: 'Squares a positive number', input: 3, expected: 9, detail: '3 multiplied by itself is 9.' },
+      { label: 'Squares a negative number', input: -4, expected: 16, detail: 'A negative number times itself is positive.' },
+      { label: 'Handles zero', input: 0, expected: 0, detail: 'Zero squared is zero.' },
+      { label: 'Handles decimals', input: 1.5, expected: 2.25, detail: '1.5 multiplied by itself is 2.25.' },
+    ],
+  },
+  {
+    id: 'first-item',
+    title: 'Return the first item',
+    description: 'This function skips the first array item. Fix it so it returns the first value, or null when the array is empty.',
+    functionName: 'getFirst',
+    starterCode: 'function getFirst(items) {\n  return items[1];\n}',
+    hint: 'Array positions start at 0. Check whether an item exists before returning it.',
+    examples: [{ input: 'getFirst(["red", "blue"])', output: '"red"' }, { input: 'getFirst([])', output: 'null' }],
+    tests: [
+      { label: 'Returns the first array value', input: ['red', 'blue'], expected: 'red', detail: 'The first value is at position 0.' },
+      { label: 'Handles a one-item array', input: ['only'], expected: 'only', detail: 'A one-item array still has a first value.' },
+      { label: 'Returns null for an empty array', input: [], expected: null, detail: 'There is no first item in an empty array.' },
+      { label: 'Keeps the value type', input: [42, 17], expected: 42, detail: 'Return the first number without changing it.' },
+    ],
+  },
+  {
+    id: 'capitalize-word',
+    title: 'Capitalize a word correctly',
+    description: 'This function changes the whole word to uppercase. Fix it so only the first letter is uppercase and the rest are lowercase.',
+    functionName: 'capitalize',
+    starterCode: 'function capitalize(word) {\n  return word.toUpperCase();\n}',
+    hint: 'Combine the first character in uppercase with the rest of the word in lowercase.',
+    examples: [{ input: 'capitalize("hello")', output: '"Hello"' }, { input: 'capitalize("mIXED")', output: '"Mixed"' }],
+    tests: [
+      { label: 'Capitalizes a lowercase word', input: 'hello', expected: 'Hello', detail: 'Only the first character should be uppercase.' },
+      { label: 'Normalizes mixed case', input: 'mIXED', expected: 'Mixed', detail: 'The remaining letters should be lowercase.' },
+      { label: 'Handles an empty string', input: '', expected: '', detail: 'An empty string stays empty.' },
+      { label: 'Handles one character', input: 'a', expected: 'A', detail: 'The only character becomes uppercase.' },
+    ],
+  },
+  {
+    id: 'clamp-number',
+    title: 'Keep a number in range',
+    description: 'This function always returns the smallest of the value, 0, and 100. Fix it so the result stays between 0 and 100.',
+    functionName: 'clamp',
+    starterCode: 'function clamp(value) {\n  return Math.min(value, 0, 100);\n}',
+    hint: 'First keep the value from going below 0, then keep it from going above 100.',
+    examples: [{ input: 'clamp(-5)', output: '0' }, { input: 'clamp(120)', output: '100' }],
+    tests: [
+      { label: 'Clamps below the minimum', input: -5, expected: 0, detail: 'Values below 0 should become 0.' },
+      { label: 'Keeps an in-range value', input: 45, expected: 45, detail: 'Values already in range should not change.' },
+      { label: 'Clamps above the maximum', input: 120, expected: 100, detail: 'Values above 100 should become 100.' },
+      { label: 'Keeps the boundaries', input: 0, expected: 0, detail: 'The lower boundary is included.' },
+    ],
+  },
+  {
+    id: 'reverse-text',
+    title: 'Reverse the text',
+    description: 'This function sorts letters alphabetically instead of reversing their order.',
+    functionName: 'reverseText',
+    starterCode: 'function reverseText(text) {\n  return text.split("").sort().join("");\n}',
+    hint: 'Turn the text into characters, reverse their order, and join them back together.',
+    examples: [{ input: 'reverseText("code")', output: '"edoc"' }, { input: 'reverseText("web")', output: '"bew"' }],
+    tests: [
+      { label: 'Reverses a word', input: 'code', expected: 'edoc', detail: 'The characters should appear in reverse order.' },
+      { label: 'Reverses repeated letters', input: 'level', expected: 'level', detail: 'A palindrome looks the same after reversal.' },
+      { label: 'Handles one character', input: 'x', expected: 'x', detail: 'A one-character string stays the same.' },
+      { label: 'Handles empty text', input: '', expected: '', detail: 'Empty text stays empty.' },
+    ],
+  },
+]
 
-const starterBugCode = `function isEven(number) {
-  return number % 2 === 1;
-}`
+function getLocalDateKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
 
-const now = new Date()
-const dateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-const today = new Date().toLocaleDateString('en-US', {
-  month: 'long',
-  day: 'numeric',
-})
+function getChallengeForDate<T>(date: Date, challenges: T[]): T {
+  const dayNumber = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000)
+  const index = ((dayNumber % challenges.length) + challenges.length) % challenges.length
+  return challenges[index]
+}
 
 function Icon({ name }: { name: 'spark' | 'flame' | 'target' | 'calendar' | 'code' | 'check' | 'clock' | 'play' | 'hint' | 'share' | 'reset' }) {
   const paths = {
@@ -852,9 +1069,37 @@ function Icon({ name }: { name: 'spark' | 'flame' | 'target' | 'calendar' | 'cod
 }
 
 function App() {
+  const [currentDate, setCurrentDate] = useState(() => new Date())
+  const currentDateRef = useRef(currentDate)
+  const dateKey = getLocalDateKey(currentDate)
+  const today = currentDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })
+  const dailyChallenge = getChallengeForDate(currentDate, dailyWarmupChallenges)
+  const bugChallenge = getChallengeForDate(currentDate, bugFixChallenges)
+  const dailyCodeKey = `codework-daily-code:${dateKey}:${dailyChallenge.id}`
+  const bugCodeKey = `codework-fix-bug-code:${dateKey}:${bugChallenge.id}`
+  const [dailyCodeState, setDailyCodeState] = useState(() => ({
+    dateKey,
+    challengeId: dailyChallenge.id,
+    value: localStorage.getItem(dailyCodeKey) ??
+      (dailyChallenge.id === 'sum-positive' ? localStorage.getItem('codework-daily-code') : null) ??
+      dailyChallenge.starterCode,
+  }))
+  const [bugCodeState, setBugCodeState] = useState(() => ({
+    dateKey,
+    challengeId: bugChallenge.id,
+    value: localStorage.getItem(bugCodeKey) ??
+      (bugChallenge.id === 'is-even' ? localStorage.getItem('codework-fix-bug-code') : null) ??
+      bugChallenge.starterCode,
+  }))
+  const code = dailyCodeState.dateKey === dateKey && dailyCodeState.challengeId === dailyChallenge.id
+    ? dailyCodeState.value
+    : localStorage.getItem(dailyCodeKey) ?? dailyChallenge.starterCode
+  const bugCode = bugCodeState.dateKey === dateKey && bugCodeState.challengeId === bugChallenge.id
+    ? bugCodeState.value
+    : localStorage.getItem(bugCodeKey) ?? bugChallenge.starterCode
+  const setCode = (value: string) => setDailyCodeState({ dateKey, challengeId: dailyChallenge.id, value })
+  const setBugCode = (value: string) => setBugCodeState({ dateKey, challengeId: bugChallenge.id, value })
   const [page, setPage] = useState<AppPage>('daily')
-  const [code, setCode] = useState(() => localStorage.getItem('codework-daily-code') || starterCode)
-  const [bugCode, setBugCode] = useState(() => localStorage.getItem('codework-fix-bug-code') || starterBugCode)
   const [results, setResults] = useState<TestResult[]>([])
   const [bugResults, setBugResults] = useState<TestResult[]>([])
   const [hintVisible, setHintVisible] = useState(false)
@@ -865,7 +1110,7 @@ function App() {
   const [completed, setCompleted] = useState(() => localStorage.getItem('codework-daily-complete') === dateKey)
   const [bugCompleted, setBugCompleted] = useState(() => localStorage.getItem('codework-fix-bug-complete') === dateKey)
   const [bugRewarded, setBugRewarded] = useState(() =>
-    localStorage.getItem(`codework-xp-award:${dateKey}:fix-bug-is-even`) === 'true',
+    localStorage.getItem(`codework-xp-award:${dateKey}:fix-bug-${bugChallenge.id}`) === 'true',
   )
   const [xp, setXp] = useState(() => Math.max(0, Number(localStorage.getItem('codework-xp')) || 0))
   const xpRef = useRef(xp)
@@ -910,15 +1155,63 @@ function App() {
     localStorage.setItem('codework-xp', String(nextXp))
     setXp(nextXp)
     return true
+  }, [dateKey])
+
+  useEffect(() => {
+    if (dailyCodeState.dateKey === dateKey && dailyCodeState.challengeId === dailyChallenge.id) {
+      localStorage.setItem(dailyCodeKey, dailyCodeState.value)
+    }
+  }, [dailyCodeKey, dailyChallenge.id, dailyCodeState, dateKey])
+
+  useEffect(() => {
+    if (bugCodeState.dateKey === dateKey && bugCodeState.challengeId === bugChallenge.id) {
+      localStorage.setItem(bugCodeKey, bugCodeState.value)
+    }
+  }, [bugCodeKey, bugChallenge.id, bugCodeState, dateKey])
+
+  useEffect(() => {
+    let midnightTimer = 0
+    const refreshDate = () => {
+      const now = new Date()
+      const nextDateKey = getLocalDateKey(now)
+      if (getLocalDateKey(currentDateRef.current) === nextDateKey) return
+
+      const nextBugChallenge = getChallengeForDate(now, bugFixChallenges)
+      currentDateRef.current = now
+      setCurrentDate(now)
+      setResults([])
+      setBugResults([])
+      setBugRunRequested(false)
+      setHintVisible(false)
+      setBugHintVisible(false)
+      setCompleted(localStorage.getItem('codework-daily-complete') === nextDateKey)
+      setBugCompleted(localStorage.getItem('codework-fix-bug-complete') === nextDateKey)
+      setBugRewarded(localStorage.getItem(`codework-xp-award:${nextDateKey}:fix-bug-${nextBugChallenge.id}`) === 'true')
+      setCelebrating(false)
+    }
+    const scheduleMidnightRefresh = () => {
+      const now = new Date()
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+      const timer = window.setTimeout(() => {
+        refreshDate()
+        midnightTimer = scheduleMidnightRefresh()
+      }, Math.max(1, nextMidnight.getTime() - now.getTime() + 25))
+      return timer
+    }
+    midnightTimer = scheduleMidnightRefresh()
+    const handleResume = () => {
+      refreshDate()
+      window.clearTimeout(midnightTimer)
+      midnightTimer = scheduleMidnightRefresh()
+    }
+    window.addEventListener('focus', handleResume)
+    document.addEventListener('visibilitychange', handleResume)
+    return () => {
+      window.clearTimeout(midnightTimer)
+      window.removeEventListener('focus', handleResume)
+      document.removeEventListener('visibilitychange', handleResume)
+    }
   }, [])
-
-  useEffect(() => {
-    localStorage.setItem('codework-daily-code', code)
-  }, [code])
-
-  useEffect(() => {
-    localStorage.setItem('codework-fix-bug-code', bugCode)
-  }, [bugCode])
 
   useEffect(() => {
     if (selectedRoadmapId) {
@@ -953,20 +1246,33 @@ function App() {
         const originalLog = console.log;
         console.log = (...args) => messages.push(args.map(String).join(' '));
         try {
-          const api = new Function(event.data.code + '; return typeof sumPositive === "function" ? { sumPositive } : {};')();
-          if (!api.sumPositive) throw new Error('Define a sumPositive function.');
-          const tests = [
-            { label: 'Adds positive numbers', passed: api.sumPositive([1, -4, 3, 8]) === 12, detail: 'sumPositive([1, -4, 3, 8]) should equal 12' },
-            { label: 'Ignores negative numbers', passed: api.sumPositive([-2, -7, -1]) === 0, detail: 'An array with no positives should return 0' },
-            { label: 'Handles an empty array', passed: api.sumPositive([]) === 0, detail: 'An empty array should return 0' }
-          ];
+          const { challengeId, dateKey, functionName, checks } = event.data;
+          if (!/^[A-Za-z_$][\\w$]*$/.test(functionName)) throw new Error('Invalid challenge function.');
+          const fn = new Function(event.data.code + '; return typeof ' + functionName + ' === "function" ? ' + functionName + ' : null;')();
+          if (typeof fn !== 'function') throw new Error('Define a ' + functionName + ' function.');
+          const tests = checks.map((check) => {
+            try {
+              const actual = fn(check.input);
+              return {
+                label: check.label,
+                passed: JSON.stringify(actual) === JSON.stringify(check.expected),
+                detail: check.detail
+              };
+            } catch (error) {
+              return {
+                label: check.label,
+                passed: false,
+                detail: error instanceof Error ? error.message : String(error)
+              };
+            }
+          });
           output.className = messages.length ? '' : 'output-idle';
-          output.textContent = messages.length ? messages.join('\\n') : 'Add console.log(sumPositive([...])) to show a result';
-          parent.postMessage({ type: 'test-results', results: tests }, '*');
+          output.textContent = messages.length ? messages.join('\\n') : 'Add console.log(' + functionName + '(…)) to show a result';
+          parent.postMessage({ type: 'test-results', challengeId, dateKey, results: tests }, '*');
         } catch (error) {
           output.textContent = error.message;
           output.className = 'preview-error';
-          parent.postMessage({ type: 'test-results', results: [
+          parent.postMessage({ type: 'test-results', challengeId: event.data.challengeId, dateKey: event.data.dateKey, results: [
             { label: 'Code runs', passed: false, detail: error.message }
           ] }, '*');
         } finally {
@@ -984,17 +1290,29 @@ function App() {
       window.addEventListener('message', (event) => {
         if (event.data?.type !== 'run-bug-code') return;
         try {
-          const api = new Function(event.data.code + '; return typeof isEven === "function" ? { isEven } : {};')();
-          if (!api.isEven) throw new Error('Define an isEven function.');
-          const results = [
-            { label: 'Recognizes positive even numbers', passed: api.isEven(4) === true, detail: 'isEven(4) should return true' },
-            { label: 'Rejects odd numbers', passed: api.isEven(7) === false, detail: 'isEven(7) should return false' },
-            { label: 'Handles zero', passed: api.isEven(0) === true, detail: 'isEven(0) should return true' },
-            { label: 'Handles negative even numbers', passed: api.isEven(-2) === true, detail: 'isEven(-2) should return true' }
-          ];
-          parent.postMessage({ type: 'bug-test-results', results }, '*');
+          const { challengeId, dateKey, functionName, checks } = event.data;
+          if (!/^[A-Za-z_$][\\w$]*$/.test(functionName)) throw new Error('Invalid challenge function.');
+          const fn = new Function(event.data.code + '; return typeof ' + functionName + ' === "function" ? ' + functionName + ' : null;')();
+          if (typeof fn !== 'function') throw new Error('Define a ' + functionName + ' function.');
+          const results = checks.map((check) => {
+            try {
+              const actual = fn(check.input);
+              return {
+                label: check.label,
+                passed: JSON.stringify(actual) === JSON.stringify(check.expected),
+                detail: check.detail
+              };
+            } catch (error) {
+              return {
+                label: check.label,
+                passed: false,
+                detail: error instanceof Error ? error.message : String(error)
+              };
+            }
+          });
+          parent.postMessage({ type: 'bug-test-results', challengeId, dateKey, results }, '*');
         } catch (error) {
-          parent.postMessage({ type: 'bug-test-results', results: [
+          parent.postMessage({ type: 'bug-test-results', challengeId: event.data.challengeId, dateKey: event.data.dateKey, results: [
             { label: 'Code runs', passed: false, detail: error instanceof Error ? error.message : String(error) }
           ] }, '*');
         }
@@ -1256,13 +1574,14 @@ function App() {
         return
       }
       if (event.data?.type === 'bug-test-results') {
+        if (event.data.dateKey !== dateKey || event.data.challengeId !== bugChallenge.id) return
         const nextResults = event.data.results as TestResult[]
         setBugResults(nextResults)
         if (nextResults.length > 1 && nextResults.every((result) => result.passed)) {
           if (localStorage.getItem('codework-fix-bug-complete') !== dateKey) {
             localStorage.setItem('codework-fix-bug-complete', dateKey)
             setBugCompleted(true)
-            setBugRewarded(awardXp('fix-bug-is-even', 15))
+            setBugRewarded(awardXp(`fix-bug-${bugChallenge.id}`, 15))
           } else {
             setBugCompleted(true)
           }
@@ -1270,6 +1589,7 @@ function App() {
         return
       }
       if (event.data?.type === 'test-results') {
+        if (event.data.dateKey !== dateKey || event.data.challengeId !== dailyChallenge.id) return
         const nextResults = event.data.results as TestResult[]
         setResults(nextResults)
         if (nextResults.length > 1 && nextResults.every((result) => result.passed)) {
@@ -1291,7 +1611,7 @@ function App() {
       window.removeEventListener('message', receive)
       window.clearTimeout(celebrationTimer)
     }
-  }, [awardXp])
+  }, [awardXp, bugChallenge.id, dailyChallenge.id, dateKey])
 
   const runCode = () => {
     setResults([])
@@ -1301,21 +1621,35 @@ function App() {
   useEffect(() => {
     const frame = document.querySelector<HTMLIFrameElement>('#challenge-preview')
     if (!frame || page !== 'daily') return
-    const send = () => frame.contentWindow?.postMessage({ type: 'run-code', code }, '*')
+    const send = () => frame.contentWindow?.postMessage({
+      type: 'run-code',
+      code,
+      dateKey,
+      challengeId: dailyChallenge.id,
+      functionName: dailyChallenge.functionName,
+      checks: dailyChallenge.tests,
+    }, '*')
     const timer = window.setTimeout(send, 100)
     return () => window.clearTimeout(timer)
-  }, [code, previewKey, page])
+  }, [code, dateKey, dailyChallenge, page, previewKey])
 
   useEffect(() => {
     const frame = document.querySelector<HTMLIFrameElement>('#bug-challenge-runner')
     if (!frame || page !== 'fix-bug' || !bugRunRequested) return
     const send = () => {
-      frame.contentWindow?.postMessage({ type: 'run-bug-code', code: bugCode }, '*')
+      frame.contentWindow?.postMessage({
+        type: 'run-bug-code',
+        code: bugCode,
+        dateKey,
+        challengeId: bugChallenge.id,
+        functionName: bugChallenge.functionName,
+        checks: bugChallenge.tests,
+      }, '*')
       setBugRunRequested(false)
     }
     const timer = window.setTimeout(send, 100)
     return () => window.clearTimeout(timer)
-  }, [bugCode, bugPreviewKey, bugRunRequested, page])
+  }, [bugChallenge, bugCode, bugPreviewKey, bugRunRequested, dateKey, page])
 
   const passedCount = results.filter((result) => result.passed).length
   const shareResult = async () => {
@@ -1325,14 +1659,14 @@ function App() {
     await navigator.clipboard?.writeText(`CodeWork • ${today}\n${squares}\n${passedCount}/${results.length || 3} tests`)
   }
 
-  const resetCode = () => setCode(starterCode)
+  const resetCode = () => setCode(dailyChallenge.starterCode)
   const runBugCode = () => {
     setBugResults([])
     setBugRunRequested(true)
     setBugPreviewKey((key) => key + 1)
   }
   const resetBugCode = () => {
-    setBugCode(starterBugCode)
+    setBugCode(bugChallenge.starterCode)
     setBugResults([])
   }
   const openRoadmapChallenge = (challenge: RoadmapChallenge) => {
@@ -1540,22 +1874,20 @@ function App() {
               <span className="duration"><Icon name="clock" /> 8 min</span>
             </div>
 
-            <h2>Sum only the positive numbers</h2>
-            <p className="prompt">
-              Write a function that receives an array of numbers and returns the sum of all positive values.
-            </p>
+            <h2>{dailyChallenge.title}</h2>
+            <p className="prompt">{dailyChallenge.prompt}</p>
 
             <div className="example">
               <span>Example</span>
-              <code>sumPositive([1, -4, 3, 8]) <b>→</b> 12</code>
+              <code>{dailyChallenge.example}</code>
             </div>
-            <p className="output-help">To see your own array&apos;s result, add <code>console.log(sumPositive([3, -4, 89, 9]))</code> in the editor.</p>
+            <p className="output-help">Add a <code>console.log</code> call for your function to display its result in the preview.</p>
 
             <div className="hint-section">
               <button type="button" className="hint-button" onClick={() => setHintVisible((visible) => !visible)}>
                 <Icon name="hint" /> {hintVisible ? 'Hide hint' : 'Need a hint?'}
               </button>
-              {hintVisible && <p className="hint-copy">Start with a total of <code>0</code>, then add each number only when it is greater than <code>0</code>.</p>}
+              {hintVisible && <p className="hint-copy">{dailyChallenge.hint}</p>}
             </div>
 
             <div className="editor-panel">
@@ -1605,7 +1937,7 @@ function App() {
                 title="Challenge preview"
                 sandbox="allow-scripts"
                 srcDoc={preview}
-                key={previewKey}
+                key={`${dateKey}-${dailyChallenge.id}-${previewKey}`}
               />
             </section>
 
@@ -1795,18 +2127,19 @@ function App() {
                 <span className="difficulty"><span /> DEBUG</span>
                 <span className="duration"><Icon name="clock" /> 5 min</span>
               </div>
-              <h2>Find the even-number bug</h2>
-              <p className="prompt">This function returns <code>true</code> for odd numbers instead of even ones. Fix it so it correctly identifies even integers.</p>
+              <h2>{bugChallenge.title}</h2>
+              <p className="prompt">{bugChallenge.description}</p>
               <div className="example bug-example">
                 <span>Expected</span>
-                <code>isEven(4) <b>→</b> true</code>
-                <code>isEven(7) <b>→</b> false</code>
+                {bugChallenge.examples.map((example) => (
+                  <code key={example.input}>{example.input} <b>→</b> {example.output}</code>
+                ))}
               </div>
               <div className="hint-section">
                 <button type="button" className="hint-button" onClick={() => setBugHintVisible((visible) => !visible)}>
                   <Icon name="hint" /> {bugHintVisible ? 'Hide hint' : 'Need a hint?'}
                 </button>
-                {bugHintVisible && <p className="hint-copy">The remainder of an even integer divided by 2 is <code>0</code>.</p>}
+                {bugHintVisible && <p className="hint-copy">{bugChallenge.hint}</p>}
               </div>
               <div className="editor-panel">
                 <div className="editor-toolbar">
@@ -1875,7 +2208,7 @@ function App() {
                   </div>
                 )}
               </section>
-              <p className="bug-sandbox-note"><Icon name="check" /> Your code runs in an isolated sandbox. Fix the bug, then run all four checks.</p>
+              <p className="bug-sandbox-note"><Icon name="check" /> Your code runs in an isolated sandbox. Fix the bug, then run all {bugChallenge.tests.length} checks.</p>
             </aside>
             <iframe
               className="sandbox-runner"
