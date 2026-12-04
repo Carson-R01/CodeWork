@@ -699,6 +699,17 @@ button.nav-item { width: 100%; border: 0; background: transparent; text-align: l
   border: 0;
   background: #f8fafc;
 }
+.roadmap-source-preview {
+  height: 176px;
+  overflow: auto;
+  margin: 0;
+  padding: 14px;
+  color: #475569;
+  background: #f8fafc;
+  font: 11px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 
 .tests-card { min-height: 190px; overflow: hidden; }
 .tests-card .panel-heading > span {

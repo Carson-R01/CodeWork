@@ -30,6 +30,8 @@ type RoadmapChallenge = {
   task: string
   starterCode?: string
   hint?: string
+  language?: 'html' | 'javascript' | 'typescript' | 'plaintext'
+  sourceOnly?: boolean
   playable: boolean
 }
 
@@ -142,8 +144,10 @@ const roadmapChallenges: RoadmapChallenge[] = [
     subject: 'CSS',
     difficulty: 'Medium',
     duration: '10 min',
-    task: 'Coming soon: use display:flex and alignment properties to create a responsive row.',
-    playable: false,
+    task: 'Add a .navigation rule that lays its links out in one row with Flexbox. Keep the links readable and evenly spaced.',
+    starterCode: '<!doctype html>\n<html>\n  <head>\n    <style>\n      .navigation {\n        /* Add Flexbox layout and spacing */\n      }\n    </style>\n  </head>\n  <body>\n    <nav class="navigation">\n      <a href="#home">Home</a>\n      <a href="#courses">Courses</a>\n      <a href="#about">About</a>\n    </nav>\n  </body>\n</html>',
+    hint: 'Use display: flex and a gap declaration in .navigation. Align items along the cross-axis with align-items.',
+    playable: true,
   },
   {
     id: 'css-responsive-layout',
@@ -153,8 +157,10 @@ const roadmapChallenges: RoadmapChallenge[] = [
     subject: 'CSS',
     difficulty: 'Medium',
     duration: '12 min',
-    task: 'Coming soon: adapt a two-column layout for narrow screens.',
-    playable: false,
+    task: 'Create a two-column card layout on wide screens, then switch to one column on screens 600px wide or narrower.',
+    starterCode: '<!doctype html>\n<html>\n  <head>\n    <style>\n      .cards {\n        /* Create a two-column grid */\n      }\n      .card { padding: 16px; border: 1px solid #ccc; }\n      @media (max-width: 600px) {\n        /* Switch to one column */\n      }\n    </style>\n  </head>\n  <body>\n    <main class="cards">\n      <article class="card"><h2>Learn HTML</h2><p>Structure a page.</p></article>\n      <article class="card"><h2>Learn CSS</h2><p>Style a page.</p></article>\n    </main>\n  </body>\n</html>',
+    hint: 'Use display: grid and grid-template-columns on .cards. In the media query set grid-template-columns to 1fr.',
+    playable: true,
   },
   {
     id: 'js-values',
@@ -164,8 +170,10 @@ const roadmapChallenges: RoadmapChallenge[] = [
     subject: 'JavaScript',
     difficulty: 'Easy',
     duration: '8 min',
-    task: 'Coming soon: use JavaScript values to build a small result.',
-    playable: false,
+    task: 'Set the learner name and completed lesson count. Use a template string to update the page with a personalized progress message.',
+    starterCode: '<!doctype html>\n<html>\n  <body>\n    <p id="progress"></p>\n    <script>\n      const learner = "Ada";\n      const completedLessons = 3;\n      document.querySelector("#progress").textContent = ""; // Build a message with both values\n    </script>\n  </body>\n</html>',
+    hint: 'Try a template string such as `Ada has finished 3 lessons.` and assign it to textContent.',
+    playable: true,
   },
   {
     id: 'js-functions',
@@ -175,8 +183,10 @@ const roadmapChallenges: RoadmapChallenge[] = [
     subject: 'JavaScript',
     difficulty: 'Easy',
     duration: '10 min',
-    task: 'Coming soon: write and call a function with parameters and a return value.',
-    playable: false,
+    task: 'Write a reusable formatGreeting function that accepts a name and returns a greeting. Keep the call at the bottom so the result can be checked.',
+    starterCode: '<!doctype html>\n<html>\n  <body>\n    <script>\n      function formatGreeting(name) {\n        // Return a friendly greeting that includes name\n      }\n      const greeting = formatGreeting("Mina");\n    </script>\n  </body>\n</html>',
+    hint: 'Return a string from the function. The checker will try several names, including an empty string.',
+    playable: true,
   },
   {
     id: 'js-arrays',
@@ -186,8 +196,10 @@ const roadmapChallenges: RoadmapChallenge[] = [
     subject: 'JavaScript',
     difficulty: 'Medium',
     duration: '12 min',
-    task: 'Coming soon: solve a small data task with filter, map, or reduce.',
-    playable: false,
+    task: 'Complete getCompletedTitles so it returns the titles of completed lessons only. Use filter and map, and do not change the source data.',
+    starterCode: '<!doctype html>\n<html>\n  <body>\n    <script>\n      const lessons = [\n        { title: "HTML", completed: true },\n        { title: "CSS", completed: false },\n        { title: "JavaScript", completed: true },\n      ];\n      function getCompletedTitles(items) {\n        // Return the completed lesson titles\n      }\n    </script>\n  </body>\n</html>',
+    hint: 'Chain filter to keep completed lessons, then map to return each lesson title.',
+    playable: true,
   },
   {
     id: 'js-dom',
@@ -197,8 +209,10 @@ const roadmapChallenges: RoadmapChallenge[] = [
     subject: 'Browser APIs',
     difficulty: 'Medium',
     duration: '15 min',
-    task: 'Coming soon: add an interaction with a DOM event listener.',
-    playable: false,
+    task: 'Add a click event listener to the button. Each click should increase the displayed count by one.',
+    starterCode: '<!doctype html>\n<html>\n  <body>\n    <button id="add" type="button">Add one</button>\n    <p>Count: <span id="count">0</span></p>\n    <script>\n      let count = 0;\n      // Select the button and count, then update the count on each click\n    </script>\n  </body>\n</html>',
+    hint: 'Use addEventListener("click", ...) and update the span text after incrementing count.',
+    playable: true,
   },
   {
     id: 'js-async',
@@ -208,8 +222,10 @@ const roadmapChallenges: RoadmapChallenge[] = [
     subject: 'JavaScript',
     difficulty: 'Medium',
     duration: '15 min',
-    task: 'Coming soon: handle an asynchronous result and its errors.',
-    playable: false,
+    task: 'Implement loadLesson to asynchronously return the lesson object. Use async/await and handle a rejected promise with a clear error message.',
+    starterCode: '<!doctype html>\n<html>\n  <body>\n    <script>\n      async function loadLesson(lessonPromise = Promise.resolve({ title: "Async JavaScript", duration: 15 })) {\n        try {\n          // Await and return the lesson\n        } catch (error) {\n          // Return an object containing the error message\n        }\n      }\n    </script>\n  </body>\n</html>',
+    hint: 'Await lessonPromise inside the async function and return the resulting object.',
+    playable: true,
   },
   {
     id: 'git-basics',
@@ -219,8 +235,12 @@ const roadmapChallenges: RoadmapChallenge[] = [
     subject: 'Git',
     difficulty: 'Easy',
     duration: '10 min',
-    task: 'Coming soon: make and inspect a small Git commit.',
-    playable: false,
+    task: 'Write the safe command sequence to inspect changes, stage only index.html, review the staged diff, and commit it with a message.',
+    starterCode: 'git status\n# Add the remaining commands in order',
+    hint: 'Use git add index.html, git diff --staged, and git commit -m "Add profile page". These are practice commands only; nothing runs on your computer.',
+    language: 'plaintext',
+    sourceOnly: true,
+    playable: true,
   },
   {
     id: 'react-components',
@@ -230,8 +250,12 @@ const roadmapChallenges: RoadmapChallenge[] = [
     subject: 'React',
     difficulty: 'Medium',
     duration: '20 min',
-    task: 'Coming soon: create a component and pass it data with props.',
-    playable: false,
+    task: 'Write a React-style WelcomeCard function component that receives a name prop and renders a heading with that name. This source exercise checks component structure; the browser preview does not compile React.',
+    starterCode: 'function WelcomeCard({ name }) {\n  return (\n    <article>\n      {/* Render a heading that uses name */}\n    </article>\n  );\n}',
+    hint: 'Return JSX from the component and interpolate the prop with {name}.',
+    language: 'javascript',
+    sourceOnly: true,
+    playable: true,
   },
   {
     id: 'react-state',
@@ -241,8 +265,12 @@ const roadmapChallenges: RoadmapChallenge[] = [
     subject: 'React',
     difficulty: 'Medium',
     duration: '20 min',
-    task: 'Coming soon: update a component when a user interacts.',
-    playable: false,
+    task: 'Complete a React-style counter using useState. Clicking the button should call the state updater with the next count. This source exercise checks the hook and event-handler structure; it does not compile React.',
+    starterCode: 'function Counter() {\n  const [count, setCount] = React.useState(0);\n  return (\n    <button onClick={() => {/* update the count */}}>\n      Count: {count}\n    </button>\n  );\n}',
+    hint: 'Call setCount with the current count plus one inside the click handler.',
+    language: 'javascript',
+    sourceOnly: true,
+    playable: true,
   },
   {
     id: 'typescript',
@@ -252,8 +280,12 @@ const roadmapChallenges: RoadmapChallenge[] = [
     subject: 'TypeScript',
     difficulty: 'Medium',
     duration: '20 min',
-    task: 'Coming soon: add types to a React component and its props.',
-    playable: false,
+    task: 'Define a typed User type with name and role fields, then write a greeting function that accepts a User and returns a string.',
+    starterCode: 'type User = {\n  // Add name and role string fields\n};\n\nfunction describeUser(user: User): string {\n  // Return a sentence that uses both fields\n  return "";\n}',
+    hint: 'Use name: string and role: string in the type, then return a template string using user.name and user.role.',
+    language: 'typescript',
+    sourceOnly: true,
+    playable: true,
   },
   {
     id: 'nextjs',
@@ -263,8 +295,12 @@ const roadmapChallenges: RoadmapChallenge[] = [
     subject: 'Next.js',
     difficulty: 'Medium',
     duration: '25 min',
-    task: 'Coming soon: create a route and render data in a Next.js app.',
-    playable: false,
+    task: 'Complete a Next.js-style page module: export metadata with a title and description, and make the default Page component render a heading and paragraph. The source is checked without a Next.js build.',
+    starterCode: 'export const metadata = {\n  // Add title and description strings\n};\n\nexport default function Page() {\n  return (\n    <main>\n      {/* Add a page heading and description */}\n    </main>\n  );\n}',
+    hint: 'Export a metadata object and a default function named Page that returns semantic JSX.',
+    language: 'javascript',
+    sourceOnly: true,
+    playable: true,
   },
   {
     id: 'frameworks-compare',
@@ -274,8 +310,12 @@ const roadmapChallenges: RoadmapChallenge[] = [
     subject: 'Frameworks',
     difficulty: 'Medium',
     duration: '15 min',
-    task: 'Coming soon: build a small interactive component with Vue.',
-    playable: false,
+    task: 'Complete this Vue single-file component with a title ref and a template that displays the title. This source exercise checks Vue structure without loading a Vue compiler.',
+    starterCode: '<script setup>\nimport { ref } from "vue";\nconst title = ref("My Vue lesson");\n</script>\n\n<template>\n  <main>\n    <!-- Display the title using Vue template syntax -->\n  </main>\n</template>',
+    hint: 'Interpolate the ref in the template with {{ title }} inside a heading.',
+    language: 'html',
+    sourceOnly: true,
+    playable: true,
   },
   {
     id: 'angular',
@@ -285,8 +325,12 @@ const roadmapChallenges: RoadmapChallenge[] = [
     subject: 'Frameworks',
     difficulty: 'Medium',
     duration: '20 min',
-    task: 'Coming soon: create a component and bind data in Angular.',
-    playable: false,
+    task: 'Complete an Angular-style component with a selector, a title property, and a template that interpolates the title. The source is checked without compiling Angular.',
+    starterCode: '@Component({\n  selector: "app-welcome",\n  template: `\n    <main>\n      <!-- Add a heading with Angular title interpolation -->\n    </main>\n  `\n})\nexport class WelcomeComponent {\n  // Add a title property\n}',
+    hint: 'Set title to a string on the component class and render it in an h1 using {{ title }}.',
+    language: 'typescript',
+    sourceOnly: true,
+    playable: true,
   },
   {
     id: 'frontend-testing',
@@ -296,8 +340,10 @@ const roadmapChallenges: RoadmapChallenge[] = [
     subject: 'Testing',
     difficulty: 'Medium',
     duration: '20 min',
-    task: 'Coming soon: add component tests and a browser-level check.',
-    playable: false,
+    task: 'Add a second test for the empty-name case. Keep the test isolated and make it fail with a clear message if formatGreeting returns the wrong result.',
+    starterCode: '<!doctype html>\n<html>\n  <body>\n    <script>\n      const testResults = [];\n      function test(name, callback) {\n        try {\n          callback();\n          testResults.push({ name, passed: true });\n        } catch (error) {\n          testResults.push({ name, passed: false, message: error.message });\n        }\n      }\n      function formatGreeting(name) {\n        return name ? `Hello, ${name}!` : "Hello, there!";\n      }\n      test("greets a named user", () => {\n        if (formatGreeting("Ada") !== "Hello, Ada!") throw new Error("Named greeting is incorrect");\n      });\n      // Add a test for an empty name\n    </script>\n  </body>\n</html>',
+    hint: 'Call test with a descriptive name. Inside, throw an Error if formatGreeting("") is not the expected string.',
+    playable: true,
   },
   {
     id: 'accessible-ui',
@@ -307,8 +353,10 @@ const roadmapChallenges: RoadmapChallenge[] = [
     subject: 'Accessibility',
     difficulty: 'Medium',
     duration: '15 min',
-    task: 'Coming soon: audit and improve an existing interface.',
-    playable: false,
+    task: 'Replace the clickable div with a semantic button and make sure the form field has a visible, associated label. Keep the page keyboard- and screen-reader-friendly.',
+    starterCode: '<!doctype html>\n<html>\n  <body>\n    <h1>Save your settings</h1>\n    <div class="save" role="button" tabindex="0">Save settings</div>\n    <form>\n      <input id="email" type="email" placeholder="Email address">\n    </form>\n  </body>\n</html>',
+    hint: 'Use a real button element, and connect a label with for="email" to the input id. Placeholder text is not a label.',
+    playable: true,
   },
   {
     id: 'build-deploy',
@@ -318,8 +366,10 @@ const roadmapChallenges: RoadmapChallenge[] = [
     subject: 'Tooling',
     difficulty: 'Medium',
     duration: '20 min',
-    task: 'Coming soon: build and deploy a frontend project.',
-    playable: false,
+    task: 'Prepare a deployment configuration with a build command and output directory, then add a descriptive page title and meta description to the document.',
+    starterCode: '<!doctype html>\n<html>\n  <head>\n    <title></title>\n    <meta name="description" content="">\n    <script>\n      const deployment = {\n        buildCommand: "",\n        outputDirectory: "",\n      };\n    </script>\n  </head>\n  <body>\n    <h1>My project</h1>\n  </body>\n</html>',
+    hint: 'Use npm run build and dist for a typical Vite project. Write a specific title and a useful description.',
+    playable: true,
   },
 ]
 
@@ -603,9 +653,12 @@ function App() {
 
   const roadmapRunner = useMemo(() => `<!doctype html>
 <html>
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
+  </head>
   <body>
     <script>
-      window.addEventListener('message', (event) => {
+      window.addEventListener('message', async (event) => {
         if (event.data?.type !== 'run-roadmap-challenge') return;
         const { challengeId, code } = event.data;
         let doc;
@@ -662,8 +715,141 @@ function App() {
               { label: 'Add card padding', passed: Boolean(rule && /padding\\s*:/.test(rule[1])), detail: 'Add a padding declaration to the .profile-card rule' },
               { label: 'Round the card corners', passed: Boolean(rule && /border-radius\\s*:/.test(rule[1])), detail: 'Add a border-radius declaration to the .profile-card rule' }
             ];
+          } else if (challengeId === 'css-flexbox-layout') {
+            const nav = doc.querySelector('.navigation');
+            const styles = Array.from(doc.querySelectorAll('style')).map((style) => style.textContent || '').join('\\n');
+            const rule = styles.match(/\\.navigation\\s*\\{([^}]*)\\}/);
+            results = [
+              { label: 'Keep all three navigation links', passed: Boolean(nav && nav.querySelectorAll('a').length >= 3), detail: 'Keep the three links inside .navigation' },
+              { label: 'Use Flexbox for the navigation', passed: Boolean(rule && /display\\s*:\\s*flex\\b/.test(rule[1])), detail: 'Set display: flex on .navigation' },
+              { label: 'Add space between the links', passed: Boolean(rule && /gap\\s*:\\s*[^;]+/.test(rule[1])), detail: 'Add a gap declaration to .navigation' }
+            ];
+          } else if (challengeId === 'css-responsive-layout') {
+            const styles = Array.from(doc.querySelectorAll('style')).map((style) => style.textContent || '').join('\\n');
+            const media = styles.match(/@media\\s*\\(\\s*max-width\\s*:\\s*600px\\s*\\)\\s*\\{([^{}]|\\{[^{}]*\\})*\\}/);
+            results = [
+              { label: 'Create a two-column grid', passed: /\\.cards\\s*\\{[^}]*display\\s*:\\s*grid[^}]*grid-template-columns\\s*:\\s*(?:repeat\\(\\s*2\\s*,|1fr\\s+1fr|repeat\\(\\s*auto-fit)/s.test(styles), detail: 'Use CSS Grid with two columns for .cards' },
+              { label: 'Add a narrow-screen breakpoint', passed: Boolean(media), detail: 'Add @media (max-width: 600px)' },
+              { label: 'Use one column on narrow screens', passed: Boolean(media && /grid-template-columns\\s*:\\s*1fr\\b/.test(media[0])), detail: 'Set grid-template-columns: 1fr inside the media query' }
+            ];
+          } else if (challengeId === 'js-values') {
+            const script = doc.querySelector('script')?.textContent || '';
+            const api = new Function('document', script + '; return { learner, completedLessons };')(doc);
+            results = [
+              { label: 'Set learner and lesson values', passed: api.learner === 'Ada' && api.completedLessons === 3, detail: 'Keep learner set to Ada and completedLessons set to 3' },
+              { label: 'Show a personalized progress message', passed: /Ada/.test(doc.querySelector('#progress')?.textContent || '') && /3/.test(doc.querySelector('#progress')?.textContent || ''), detail: 'Write both values into the progress paragraph' }
+            ];
+          } else if (challengeId === 'js-functions') {
+            const script = doc.querySelector('script')?.textContent || '';
+            const api = new Function('document', script + '; return { formatGreeting };')(doc);
+            results = [
+              { label: 'Return a greeting for a name', passed: api.formatGreeting('Mina').includes('Mina'), detail: 'formatGreeting("Mina") should include Mina' },
+              { label: 'Return a string for an empty name', passed: typeof api.formatGreeting('') === 'string' && api.formatGreeting('').length > 0, detail: 'The function should return a non-empty greeting for an empty name' }
+            ];
+          } else if (challengeId === 'js-arrays') {
+            const script = doc.querySelector('script')?.textContent || '';
+            const api = new Function('document', script + '; return { getCompletedTitles };')(doc);
+            const actual = api.getCompletedTitles([
+              { title: 'HTML', completed: true },
+              { title: 'CSS', completed: false },
+              { title: 'JavaScript', completed: true },
+            ]);
+            results = [
+              { label: 'Return only completed lessons', passed: JSON.stringify(actual) === JSON.stringify(['HTML', 'JavaScript']), detail: 'Filter out incomplete lessons and return their titles' },
+              { label: 'Handle an empty list', passed: Array.isArray(api.getCompletedTitles([])) && api.getCompletedTitles([]).length === 0, detail: 'Return an empty array when there are no lessons' }
+            ];
+          } else if (challengeId === 'js-dom') {
+            const script = doc.querySelector('script')?.textContent || '';
+            new Function('document', script)(doc);
+            const button = doc.querySelector('#add');
+            const count = doc.querySelector('#count');
+            button?.dispatchEvent(new Event('click', { bubbles: true }));
+            const afterOne = count?.textContent?.trim();
+            button?.dispatchEvent(new Event('click', { bubbles: true }));
+            results = [
+              { label: 'Update the count after a click', passed: afterOne === '1', detail: 'One click should change the displayed count to 1' },
+              { label: 'Count repeated clicks', passed: count?.textContent?.trim() === '2', detail: 'A second click should change the displayed count to 2' }
+            ];
+          } else if (challengeId === 'js-async') {
+            const script = doc.querySelector('script')?.textContent || '';
+            const api = new Function('document', script + '; return { loadLesson };')(doc);
+            const lesson = await api.loadLesson();
+            results = [
+              { label: 'Load the lesson asynchronously', passed: lesson?.title === 'Async JavaScript' && lesson.duration === 15, detail: 'Return the resolved lesson object' },
+              { label: 'Handle a rejected lesson promise', passed: (await api.loadLesson(Promise.reject(new Error('offline'))))?.error === 'offline', detail: 'Catch a rejected promise and return its error message' }
+            ];
+          } else if (challengeId === 'git-basics') {
+            const commands = code.split(/\\r?\\n/).map((line) => line.trim()).filter((line) => line && !line.startsWith('#'));
+            const statusIndex = commands.indexOf('git status');
+            const stageIndex = commands.indexOf('git add index.html');
+            const diffIndex = commands.indexOf('git diff --staged');
+            const commitIndex = commands.findIndex((line) => /^git commit -m\\s+["'].+["']$/.test(line));
+            results = [
+              { label: 'Check the working tree first', passed: statusIndex !== -1 && statusIndex < stageIndex, detail: 'Run git status before staging the file' },
+              { label: 'Stage only the intended file', passed: stageIndex !== -1, detail: 'Stage index.html with git add' },
+              { label: 'Review staged changes', passed: stageIndex !== -1 && diffIndex > stageIndex && diffIndex < commitIndex, detail: 'Run git diff --staged before committing' },
+              { label: 'Write a descriptive commit', passed: commitIndex > diffIndex, detail: 'Commit with a quoted, descriptive message' }
+            ];
+          } else if (challengeId === 'react-components') {
+            results = [
+              { label: 'Declare a WelcomeCard component with a name prop', passed: /function\\s+WelcomeCard\\s*\\(\\s*\\{\\s*name\\s*\\}\\s*\\)/.test(code), detail: 'Destructure name from the component props' },
+              { label: 'Return semantic JSX with the name', passed: /<article\\b/.test(code) && /<h1\\b[^>]*>[\\s\\S]*\\{\\s*name\\s*\\}[\\s\\S]*<\\/h1>/.test(code), detail: 'Render the name inside a heading in the article' }
+            ];
+          } else if (challengeId === 'react-state') {
+            results = [
+              { label: 'Create state with useState', passed: /\\[\\s*count\\s*,\\s*setCount\\s*\\]\\s*=\\s*React\\.useState\\(0\\)/.test(code), detail: 'Initialize count and setCount with React.useState(0)' },
+              { label: 'Increment count from the click handler', passed: /onClick\\s*=\\s*\\{\\s*\\(\\)\\s*=>\\s*setCount\\(count\\s*\\+\\s*1\\)/.test(code), detail: 'Call setCount(count + 1) when the button is clicked' },
+              { label: 'Display the current count', passed: /Count:\\s*\\{\\s*count\\s*\\}/.test(code), detail: 'Render the current count in the button' }
+            ];
+          } else if (challengeId === 'typescript') {
+            results = [
+              { label: 'Define User name and role as strings', passed: /type\\s+User\\s*=\\s*\\{[\\s\\S]*name\\s*:\\s*string[\\s\\S]*role\\s*:\\s*string[\\s\\S]*\\}/.test(code), detail: 'Add name: string and role: string to User' },
+              { label: 'Type the function input and return value', passed: /function\\s+describeUser\\s*\\(\\s*user\\s*:\\s*User\\s*\\)\\s*:\\s*string/.test(code), detail: 'Use User for the parameter and string for the return type' },
+              { label: 'Use both fields in the greeting', passed: /user\\.name/.test(code) && /user\\.role/.test(code), detail: 'Include both user.name and user.role in the returned sentence' }
+            ];
+          } else if (challengeId === 'nextjs') {
+            results = [
+              { label: 'Export page metadata', passed: /export\\s+const\\s+metadata\\s*=\\s*\\{/.test(code) && /title\\s*:\\s*["'][^"']+["']/.test(code) && /description\\s*:\\s*["'][^"']+["']/.test(code), detail: 'Export metadata with non-empty title and description' },
+              { label: 'Export a default Page component', passed: /export\\s+default\\s+function\\s+Page\\s*\\(/.test(code), detail: 'Create the default Page component' },
+              { label: 'Render semantic page content', passed: /<main\\b/.test(code) && /<h1\\b/.test(code) && /<p\\b/.test(code), detail: 'Render a main area with a heading and paragraph' }
+            ];
+          } else if (challengeId === 'frameworks-compare') {
+            results = [
+              { label: 'Use Vue script setup and a reactive ref', passed: /<script\\s+setup\\s*>/.test(code) && /import\\s*\\{\\s*ref\\s*\\}\\s*from\\s*["']vue["']/.test(code) && /const\\s+title\\s*=\\s*ref\\(/.test(code), detail: 'Set up the Vue component and create a title ref' },
+              { label: 'Display the ref in a template', passed: /<template>/.test(code) && /<h1\\b[^>]*>[\\s\\S]*\\{\\{\\s*title\\s*\\}\\}[\\s\\S]*<\\/h1>/.test(code), detail: 'Interpolate title inside a template heading' }
+            ];
+          } else if (challengeId === 'angular') {
+            results = [
+              { label: 'Configure an Angular component selector', passed: /@Component\\s*\\(\\s*\\{[\\s\\S]*selector\\s*:\\s*["']app-welcome["']/.test(code), detail: 'Set the app-welcome selector in @Component' },
+              { label: 'Bind a component title in the template', passed: /template\\s*:[\\s\\S]*<h1\\b[^>]*>[\\s\\S]*\\{\\{\\s*title\\s*\\}\\}[\\s\\S]*<\\/h1>/.test(code), detail: 'Interpolate title inside the component template' },
+              { label: 'Define the title property', passed: /export\\s+class\\s+WelcomeComponent\\s*\\{[\\s\\S]*title\\s*=\\s*["'][^"']+["']/.test(code), detail: 'Add a non-empty title property to WelcomeComponent' }
+            ];
+          } else if (challengeId === 'frontend-testing') {
+            const script = doc.querySelector('script')?.textContent || '';
+            const api = new Function('document', script + '; return { testResults };')(doc);
+            results = [
+              { label: 'Keep the named-user test passing', passed: api.testResults.some((test) => test.name === 'greets a named user' && test.passed), detail: 'Keep the existing greeting test passing' },
+              { label: 'Add a passing empty-name test', passed: api.testResults.some((test) => /empty name/i.test(test.name) && test.passed), detail: 'Add a test for formatGreeting with an empty name' }
+            ];
+          } else if (challengeId === 'accessible-ui') {
+            const button = doc.querySelector('button.save');
+            const label = doc.querySelector('label[for="email"]');
+            const input = doc.querySelector('#email');
+            results = [
+              { label: 'Use a native button', passed: Boolean(button && button.type === 'button' && button.textContent.trim()), detail: 'Replace the clickable div with a real button' },
+              { label: 'Give the email input a visible label', passed: Boolean(label && label.textContent.trim() && input), detail: 'Add a visible label associated with the email input' }
+            ];
+          } else if (challengeId === 'build-deploy') {
+            const script = doc.querySelector('script')?.textContent || '';
+            const api = new Function('document', script + '; return { deployment };')(doc);
+            const description = doc.querySelector('meta[name="description"]')?.getAttribute('content')?.trim() || '';
+            results = [
+              { label: 'Set a production build command', passed: api.deployment.buildCommand === 'npm run build', detail: 'Use npm run build' },
+              { label: 'Set the build output directory', passed: api.deployment.outputDirectory === 'dist', detail: 'Use dist as the output directory' },
+              { label: 'Add production page metadata', passed: Boolean(doc.querySelector('title')?.textContent.trim() && description.length >= 20), detail: 'Write a useful title and a descriptive meta description' }
+            ];
           } else {
-            throw new Error('This roadmap challenge is not available yet.');
+            throw new Error('Unknown roadmap challenge.');
           }
           parent.postMessage({ type: 'roadmap-test-results', challengeId, results }, '*');
         } catch (error) {
@@ -678,6 +864,14 @@ function App() {
 
   const selectedRoadmapChallenge = roadmapChallenges.find((challenge) => challenge.id === selectedRoadmapId)
   const roadmapProgress = roadmapChallenges.filter((challenge) => completedRoadmapChallenges.includes(challenge.id)).length
+  const roadmapEditorLanguage = selectedRoadmapChallenge?.language || 'html'
+  const roadmapEditorFilename = roadmapEditorLanguage === 'typescript'
+    ? 'solution.tsx'
+    : roadmapEditorLanguage === 'javascript'
+      ? 'solution.jsx'
+      : roadmapEditorLanguage === 'plaintext'
+        ? 'commands.txt'
+        : 'solution.html'
 
   useEffect(() => {
     let celebrationTimer = 0
@@ -1308,14 +1502,15 @@ function App() {
                 )}
                 <div className="editor-panel">
                   <div className="editor-toolbar">
-                    <span><span className="language-dot html-dot" /> solution.html</span>
-                    <span>HTML</span>
+                    <span><span className={`language-dot ${roadmapEditorLanguage === 'html' ? 'html-dot' : ''}`} /> {roadmapEditorFilename}</span>
+                    <span>{roadmapEditorLanguage === 'plaintext' ? 'Commands' : roadmapEditorLanguage.toUpperCase()}</span>
                   </div>
                   <Editor
                     height="340px"
-                    defaultLanguage="html"
+                    language={roadmapEditorLanguage}
                     theme="codework-light"
                     value={roadmapCode}
+                    key={selectedRoadmapId}
                     onChange={(value) => setRoadmapCode(value || '')}
                     beforeMount={(monaco) => {
                       monaco.editor.defineTheme('codework-light', {
@@ -1346,13 +1541,20 @@ function App() {
               </article>
               <aside className="results-column roadmap-results-column">
                 <section className="preview-card">
-                  <div className="panel-heading"><h3>Page preview</h3><span>Sandboxed</span></div>
-                  <iframe
-                    title="Roadmap challenge preview"
-                    sandbox="allow-scripts"
-                    srcDoc={roadmapCode}
-                    key={selectedRoadmapId}
-                  />
+                  <div className="panel-heading">
+                    <h3>{selectedRoadmapChallenge.sourceOnly ? 'Source preview' : 'Page preview'}</h3>
+                    <span>{selectedRoadmapChallenge.sourceOnly ? 'Practice' : 'Sandboxed'}</span>
+                  </div>
+                  {selectedRoadmapChallenge.sourceOnly ? (
+                    <pre className="roadmap-source-preview">{roadmapCode}</pre>
+                  ) : (
+                    <iframe
+                      title="Roadmap challenge preview"
+                      sandbox="allow-scripts"
+                      srcDoc={roadmapCode}
+                      key={selectedRoadmapId}
+                    />
+                  )}
                 </section>
                 <section className="tests-card">
                   <div className="panel-heading">
@@ -1432,7 +1634,7 @@ function App() {
                       const previous = roadmapChallenges[index - 1]
                       const isComplete = completedRoadmapChallenges.includes(challenge.id)
                       const isUnlocked = challenge.playable && (!previous || completedRoadmapChallenges.includes(previous.id))
-                      const status = isComplete ? 'Completed' : !challenge.playable ? 'Coming soon' : isUnlocked ? 'Ready' : 'Locked'
+                      const status = isComplete ? 'Completed' : !challenge.playable ? 'Unavailable' : isUnlocked ? 'Ready' : 'Locked'
                       return (
                         <article className={`roadmap-node ${isComplete ? 'roadmap-complete' : ''} ${isUnlocked ? 'roadmap-unlocked' : 'roadmap-locked'}`} key={challenge.id}>
                           <div className="roadmap-node-number">{isComplete ? <Icon name="check" /> : String(index + 1).padStart(2, '0')}</div>
@@ -1448,7 +1650,7 @@ function App() {
                               disabled={!isUnlocked}
                               onClick={() => openRoadmapChallenge(challenge)}
                             >
-                              {isComplete ? 'Review' : isUnlocked ? 'Start' : challenge.playable ? 'Locked' : 'Coming soon'}
+                              {isComplete ? 'Review' : isUnlocked ? 'Start' : challenge.playable ? 'Locked' : 'Unavailable'}
                             </button>
                           </div>
                         </article>
