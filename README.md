@@ -10,7 +10,7 @@ CodeWork is a daily coding warm-up app for practicing JavaScript in a focused, l
 - XP rewards for completing warm-ups and skill-check activities, saved locally in the browser
 - Five-topic skill check with a personalized practice plan
 - Fix-the-bug challenge with sandboxed tests and XP rewards
-- Independent, progressive frontend roadmap with playable challenges across HTML, CSS, JavaScript, Git, React, TypeScript, Next.js, Vue, Angular, testing, accessibility, and deployment
+- Independent, progressive frontend roadmap with mini-lessons before challenges and randomized five-question multiple-choice section tests; pass with 3 correct answers to unlock the next section
 - Framework lessons are source-checked exercises; framework compilers and build tools are not loaded in the browser sandbox
 - Responsive layout
 

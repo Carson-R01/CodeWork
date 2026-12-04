@@ -302,8 +302,30 @@ button.nav-item { width: 100%; border: 0; background: transparent; text-align: l
 .roadmap-back-button:hover { color: #6548df; }
 .roadmap-back-button span { font-size: 16px; }
 .roadmap-step-label { margin: 14px 0 -7px; color: #8d82bd; font-size: 9px; font-weight: 850; letter-spacing: .6px; text-transform: uppercase; }
+.roadmap-lesson-card { margin: 14px 0; border: 1px solid #e8e4f6; border-radius: 9px; padding: 14px; background: #faf9ff; }
+.roadmap-lesson-label { color: #7967c1; font-size: 9px; font-weight: 850; letter-spacing: .7px; text-transform: uppercase; }
+.roadmap-lesson-card h3 { margin: 6px 0; color: #3e4860; font-size: 14px; }
+.roadmap-lesson-card p { margin: 0; color: #687388; font-size: 11px; line-height: 1.55; }
+.roadmap-lesson-card pre { overflow-x: auto; margin: 10px 0; border-radius: 6px; padding: 10px; color: #49556a; background: #f0eef9; font: 10px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; }
+.roadmap-lesson-card .roadmap-lesson-example-note { margin: -5px 0 8px; color: #8b92a1; font-size: 9px; }
+.roadmap-lesson-card .roadmap-lesson-takeaway { color: #554995; font-weight: 700; }
 .roadmap-challenge-grid { padding-top: 7px; }
 .roadmap-results-column { align-content: start; }
+.roadmap-section-test-node { margin-top: 10px; border-style: dashed; background: #fbfaff; }
+.roadmap-section-test-node .roadmap-node-number { color: #6548df; background: #f0edff; }
+.roadmap-section-test-node.roadmap-complete .roadmap-node-number { color: #fff; background: #61aa88; }
+.roadmap-section-test-copy { color: #788296; font-size: 10px; line-height: 1.5; }
+.roadmap-section-test-button { min-width: 100px !important; }
+.roadmap-quiz-page { padding-top: 16px; }
+.roadmap-quiz-card { max-width: 800px; margin: 0 auto; }
+.roadmap-quiz-result { margin: 16px 0; border-radius: 9px; padding: 16px; background: #f3f5f8; }
+.roadmap-quiz-result.passed { background: #eff9f4; }
+.roadmap-quiz-result.failed { background: #fff8ed; }
+.roadmap-quiz-result h2 { margin: 0 0 6px; font-size: 20px; }
+.roadmap-quiz-result p { margin: 0; color: #697588; font-size: 12px; line-height: 1.55; }
+.roadmap-quiz-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; margin-top: 18px; }
+.roadmap-quiz-actions .run-button:disabled { cursor: not-allowed; opacity: .48; }
+.roadmap-quiz-reward { margin-top: 14px; }
 
 .skill-page { max-width: 1180px; margin: 0 auto; padding-top: 26px; }
 .skill-intro-grid, .skill-quiz-grid, .skill-results-grid {

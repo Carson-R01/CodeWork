@@ -35,6 +35,23 @@ type RoadmapChallenge = {
   playable: boolean
 }
 
+type RoadmapLesson = {
+  title: string
+  explanation: string
+  example: string
+  takeaway: string
+}
+
+type RoadmapSectionQuestion = {
+  prompt: string
+  options: string[]
+  correctIndex: number
+  explanation: string
+}
+
+const ROADMAP_TEST_QUESTION_COUNT = 5
+const ROADMAP_TEST_PASS_SCORE = 3
+
 const roadmapStages = [
   { id: 'html', title: 'HTML Foundations', description: 'Create pages with headings, landmarks, images, links, lists, and forms.' },
   { id: 'css', title: 'CSS & Layout', description: 'Style pages, create layouts, and make them work on every screen.' },
@@ -373,6 +390,291 @@ const roadmapChallenges: RoadmapChallenge[] = [
   },
 ]
 
+const roadmapLessons: Record<string, RoadmapLesson> = {
+  'html-first-page': {
+    title: 'HTML gives content meaning',
+    explanation: 'HTML uses opening and closing tags to describe content. A tag gives the browser a clue about how its content should be understood.',
+    example: '<strong>Important detail</strong>',
+    takeaway: 'Most elements wrap content between an opening tag and a closing tag.',
+  },
+  'html-semantic-structure': {
+    title: 'Use landmarks to organize a page',
+    explanation: 'Semantic elements describe the purpose of a page region, helping browsers and assistive technology understand how content is organized.',
+    example: '<nav aria-label="Book sections">...</nav>',
+    takeaway: 'Choose an element based on what its content means, not how you want it to look.',
+  },
+  'html-image-alt': {
+    title: 'Images need a text alternative',
+    explanation: 'The src attribute tells the browser which image to show. The alt attribute describes the image to someone who cannot see it.',
+    example: '<img src="bicycle.jpg" alt="A red bicycle beside a brick wall">',
+    takeaway: 'A helpful description communicates what matters in the picture.',
+  },
+  'html-links': {
+    title: 'A link has a destination and a label',
+    explanation: 'An anchor element connects people to another location. Its destination and visible wording work together to explain where the link leads.',
+    example: '<a href="https://example.com/library">Visit the library</a>',
+    takeaway: 'Clear link wording is more useful than a vague label such as “click here.”',
+  },
+  'html-lists': {
+    title: 'Lists group related items',
+    explanation: 'HTML has different list types. Pick an ordered list when sequence matters and an unordered list when it does not.',
+    example: '<ol>\n  <li>Open the project</li>\n  <li>Choose a file</li>\n</ol>',
+    takeaway: 'Think about whether the order of your items changes their meaning.',
+  },
+  'html-forms': {
+    title: 'Labels make form fields understandable',
+    explanation: 'A label tells people what information a form control expects. HTML lets a label wrap a control or associate with it by an identifier.',
+    example: '<label>Search the site <input type="search"></label>',
+    takeaway: 'A field should have a name that remains visible while someone is filling it in.',
+  },
+  'css-profile-card': {
+    title: 'CSS changes how selected elements look',
+    explanation: 'A CSS rule has a selector followed by declarations. The selector chooses elements; each declaration is a property and a value.',
+    example: '.notice {\n  color: navy;\n  margin: 12px;\n}',
+    takeaway: 'A class selector starts with a dot; each declaration pairs a property with a value.',
+  },
+  'css-flexbox-layout': {
+    title: 'Flexbox arranges items in a row or column',
+    explanation: 'Flexbox is a layout system for arranging the direct children of a container along a main axis. The direction can be changed to suit the design.',
+    example: '.sidebar-links {\n  display: flex;\n  flex-direction: column;\n}',
+    takeaway: 'Start by identifying the container and the direction its items should flow.',
+  },
+  'css-responsive-layout': {
+    title: 'Media queries adapt layouts to screen size',
+    explanation: 'A media query applies CSS only when a condition is true. This lets a wide layout become simpler on a narrow phone screen.',
+    example: '@media (max-width: 480px) {\n  .page-title { font-size: 1.4rem; }\n}',
+    takeaway: 'A breakpoint is a condition where the design needs to adapt to available space.',
+  },
+  'js-values': {
+    title: 'Variables hold values you can reuse',
+    explanation: 'A const name refers to a value. Template strings use backticks and ${...} to insert values into text.',
+    example: 'const city = "Oslo";\nconst temperature = 18;\n`Weather in ${city}: ${temperature}°`',
+    takeaway: 'A variable lets you reuse a value without repeating the value itself.',
+  },
+  'js-functions': {
+    title: 'Functions package reusable steps',
+    explanation: 'A parameter is an input a function can use. return sends a result back to the code that called the function.',
+    example: 'function double(number) {\n  return number * 2;\n}\nconst result = double(4);',
+    takeaway: 'Parameters let one function work with different input values.',
+  },
+  'js-arrays': {
+    title: 'Filter first, then transform',
+    explanation: 'Array methods can select some values and then transform the ones that remain.',
+    example: 'scores\n  .filter((score) => score >= 70)\n  .map((score) => score + 5)',
+    takeaway: 'Follow each step to see how the original collection becomes a new one.',
+  },
+  'js-dom': {
+    title: 'Events let a page respond to people',
+    explanation: 'The browser can notify your code when someone interacts with a control. An event listener runs a callback in response.',
+    example: 'searchBox.addEventListener("input", (event) => {\n  message.textContent = event.target.value;\n});',
+    takeaway: 'The event object can contain details about the interaction.',
+  },
+  'js-async': {
+    title: 'Promises represent work that finishes later',
+    explanation: 'A promise represents a value that may arrive later. Async code can wait for that value and choose what to do if the work fails.',
+    example: 'const messagePromise = Promise.resolve("Ready");\nmessagePromise.then((message) => console.log(message));',
+    takeaway: 'Plan for both successful results and things that can go wrong.',
+  },
+  'git-basics': {
+    title: 'Git saves snapshots of your work',
+    explanation: 'Git records project history so you can inspect how it changed over time and understand which branch you are working on.',
+    example: 'git branch --show-current\ngit log --oneline',
+    takeaway: 'These inspection commands are safe to practice; they do not change project files.',
+  },
+  'react-components': {
+    title: 'A component is a reusable piece of UI',
+    explanation: 'A React component is a function that describes part of an interface. Props let its parent provide different data each time it is used.',
+    example: 'function StatusBadge({ label }) {\n  return <span>{label}</span>;\n}',
+    takeaway: 'The component can reuse the same structure with different values.',
+  },
+  'react-state': {
+    title: 'State remembers changing values',
+    explanation: 'State is data that can change while a component is on screen. React uses a setter to update that value and refresh the view.',
+    example: 'const [isOpen, setIsOpen] = React.useState(false);\nsetIsOpen(!isOpen);',
+    takeaway: 'Think of state as the component’s current memory, not just a one-time variable.',
+  },
+  typescript: {
+    title: 'Types describe the shape of data',
+    explanation: 'A type gives names and expected value types to an object’s fields. Function annotations describe what inputs it accepts and what it returns.',
+    example: 'type Product = { title: string; price: number };\nfunction getTitle(item: Product): string {\n  return item.title;\n}',
+    takeaway: 'A type helps catch mismatches before the code runs.',
+  },
+  nextjs: {
+    title: 'Next.js adds routes and page conventions',
+    explanation: 'In the App Router, folders describe URL paths and a special page file supplies the interface for that path. Page metadata helps browsers and search results describe it.',
+    example: 'app/\n  help/\n    page.tsx  →  /help',
+    takeaway: 'This exercise checks source structure; it does not run a Next.js build.',
+  },
+  'frameworks-compare': {
+    title: 'Vue templates connect data to the page',
+    explanation: 'A Vue single-file component keeps its logic and markup together. Reactive values can be displayed in a template and update the view when they change.',
+    example: 'const isVisible = ref(true)\n\n<p>{{ isVisible }}</p>',
+    takeaway: 'The template is a view of the component’s current data.',
+  },
+  angular: {
+    title: 'Angular components pair a class with a template',
+    explanation: 'Angular uses a class to hold component data and a template to describe its view. Component metadata tells Angular how the pieces fit together.',
+    example: 'export class StatusComponent {\n  status = "Ready";\n}',
+    takeaway: 'This is a source exercise; it does not compile an Angular project.',
+  },
+  'frontend-testing': {
+    title: 'Tests check behavior with examples',
+    explanation: 'A test calls code with a known input and compares the result to what should happen. If it is wrong, throw or assert an error with a useful message.',
+    example: 'test("doubles a number", () => {\n  if (double(4) !== 8) {\n    throw new Error("Expected 8");\n  }\n});',
+    takeaway: 'Good tests explain both the case and the expected result.',
+  },
+  'accessible-ui': {
+    title: 'Native controls support keyboard and assistive tech',
+    explanation: 'HTML has built-in controls with expected keyboard behavior and meaning. Using the right control helps different people operate the interface.',
+    example: '<button type="button">Open menu</button>',
+    takeaway: 'When an element acts like a control, choose a control with that meaning.',
+  },
+  'build-deploy': {
+    title: 'Build output is what you publish',
+    explanation: 'A production build transforms editable project files into assets that a web host can serve. Linting is different: it checks code quality but does not create a site.',
+    example: 'npm run lint\n# checks source code; it does not publish a site',
+    takeaway: 'Deployment means making the built site available on a host.',
+  },
+}
+
+const roadmapSectionTests: Record<string, RoadmapSectionQuestion[]> = {
+  html: [
+    { prompt: 'Which element should contain the main content of a page?', options: ['<footer>', '<main>', '<title>', '<img>'], correctIndex: 1, explanation: 'The main element marks the central content of the page.' },
+    { prompt: 'What does an image’s alt attribute provide?', options: ['A border around the image', 'A text alternative describing the image', 'A link to a larger image', 'The image file type'], correctIndex: 1, explanation: 'Alternative text communicates useful image meaning when the image cannot be seen.' },
+    { prompt: 'Which attribute tells a link where to go?', options: ['src', 'class', 'href', 'for'], correctIndex: 2, explanation: 'An anchor uses href for its destination.' },
+    { prompt: 'Where do list item elements belong?', options: ['Inside ul or ol', 'Inside head', 'Inside img', 'Inside title'], correctIndex: 0, explanation: 'Each li belongs inside an unordered or ordered list.' },
+    { prompt: 'In the explicit label-association pattern, what should the label’s for value match?', options: ['The input id', 'The input type', 'The form name', 'The page title'], correctIndex: 0, explanation: 'With an explicit association, the label’s for value matches the input id. Wrapping an input in a label is another valid pattern.' },
+    { prompt: 'Which tag is used for the most important page heading?', options: ['<h1>', '<head>', '<strong>', '<title>'], correctIndex: 0, explanation: 'The h1 element is the main visible heading for the page content.' },
+    { prompt: 'Which image attribute points to the image file?', options: ['alt', 'href', 'src', 'name'], correctIndex: 2, explanation: 'The src attribute contains the image URL or file path.' },
+    { prompt: 'When is an ordered list a good choice?', options: ['When the items have a meaningful sequence', 'When there is only one item', 'When every item is an image', 'When the list is hidden'], correctIndex: 0, explanation: 'An ordered list communicates that the sequence of items matters.' },
+    { prompt: 'Which input type asks the browser for an email address?', options: ['type="text"', 'type="email"', 'type="link"', 'type="address"'], correctIndex: 1, explanation: 'The email input type gives the browser a useful hint for validation and keyboards.' },
+    { prompt: 'What does a button with type="submit" do inside a form?', options: ['Submits the form', 'Adds an image', 'Creates a new heading', 'Styles the form'], correctIndex: 0, explanation: 'A submit button asks the browser to submit its containing form.' },
+    { prompt: 'What does <!doctype html> tell the browser?', options: ['Use modern HTML parsing rules', 'Load a CSS framework', 'Create the page footer', 'Make every image decorative'], correctIndex: 0, explanation: 'The doctype tells the browser to render the document in standards mode.' },
+    { prompt: 'Where does a page title shown in the browser tab belong?', options: ['Inside <title> in the head', 'Inside an image alt attribute', 'Inside the footer only', 'Inside a CSS selector'], correctIndex: 0, explanation: 'The title element in the document head names the page in browser tabs.' },
+    { prompt: 'What should an id value be within one HTML page?', options: ['Unique to one element', 'Repeated on every paragraph', 'The same as every class', 'A full website URL'], correctIndex: 0, explanation: 'An id identifies one element and should not be duplicated on the page.' },
+    { prompt: 'When is empty alt text appropriate?', options: ['When an image is decorative and adds no information', 'For every informative image', 'When the image is a link', 'When the page has no heading'], correctIndex: 0, explanation: 'An empty alt tells assistive technology to skip a purely decorative image.' },
+    { prompt: 'Which attribute gives a form control a submitted field name?', options: ['name', 'alt', 'href', 'width'], correctIndex: 0, explanation: 'A control’s name identifies its value when form data is submitted.' },
+  ],
+  css: [
+    { prompt: 'In .card { padding: 12px; }, what does .card select?', options: ['An element with class="card"', 'Every heading', 'An element with id="card"', 'The page title'], correctIndex: 0, explanation: 'A dot in a CSS selector targets a class.' },
+    { prompt: 'Which declaration turns a parent into a Flexbox container?', options: ['position: flex', 'display: flex', 'flex: display', 'align-items: flex'], correctIndex: 1, explanation: 'Use display: flex on the parent element.' },
+    { prompt: 'What does gap do in a flex or grid layout?', options: ['Adds space between items', 'Hides overflowing items', 'Changes text size', 'Creates a breakpoint'], correctIndex: 0, explanation: 'gap sets spacing between layout items.' },
+    { prompt: 'When does @media (max-width: 600px) apply?', options: ['Only when the screen is wider than 600px', 'When the viewport is 600px wide or narrower', 'Only on printers', 'When an element is 600px tall'], correctIndex: 1, explanation: 'max-width applies at the specified width and below.' },
+    { prompt: 'Which grid value creates one flexible column?', options: ['grid-template-columns: 1fr', 'grid-column: one', 'display: one-column', 'columns: flex'], correctIndex: 0, explanation: '1fr represents one flexible fraction of the available space.' },
+    { prompt: 'Which selector targets an element with id="banner"?', options: ['.banner', '#banner', 'banner()', '*banner'], correctIndex: 1, explanation: 'A hash symbol in CSS targets an id.' },
+    { prompt: 'What does padding change?', options: ['Space inside an element’s border', 'Space between separate pages', 'The HTML tag name', 'The browser window size'], correctIndex: 0, explanation: 'Padding creates room between an element’s content and its border.' },
+    { prompt: 'What is the default flex direction?', options: ['row', 'column-reverse', 'grid', 'wrap'], correctIndex: 0, explanation: 'Flexbox arranges items in a row by default.' },
+    { prompt: 'Which CSS property sets the space between grid columns?', options: ['gap', 'opacity', 'font-style', 'z-index'], correctIndex: 0, explanation: 'The gap property controls spacing between grid or flex items.' },
+    { prompt: 'Why use a relative size like 1fr in a grid?', options: ['It shares available space flexibly', 'It always means one pixel', 'It hides the column', 'It sets a font weight'], correctIndex: 0, explanation: 'A fractional unit distributes available grid space.' },
+    { prompt: 'What does margin usually control?', options: ['Space outside an element’s border', 'Space inside the text characters', 'The HTML document title', 'The width of a browser tab'], correctIndex: 0, explanation: 'Margin creates space outside an element’s border.' },
+    { prompt: 'Which property rounds an element’s corners?', options: ['border-radius', 'font-family', 'grid-template', 'text-align'], correctIndex: 0, explanation: 'border-radius controls how rounded an element’s corners appear.' },
+    { prompt: 'What does box-sizing: border-box make easier?', options: ['Keeping padding and border inside the declared width', 'Making every element a grid', 'Changing text into an image', 'Centering the browser window'], correctIndex: 0, explanation: 'With border-box, the declared size includes content, padding, and border.' },
+    { prompt: 'Which declaration centers flex items along the cross-axis?', options: ['align-items: center', 'justify-content: left', 'display: border', 'gap: center'], correctIndex: 0, explanation: 'align-items controls alignment along the flex cross-axis.' },
+    { prompt: 'What is the purpose of a CSS class?', options: ['To apply the same styles to chosen elements', 'To submit a form', 'To run a JavaScript function', 'To define an image URL'], correctIndex: 0, explanation: 'A class lets styles target one or more selected elements.' },
+  ],
+  javascript: [
+    { prompt: 'What is const used for?', options: ['To declare a variable binding that cannot be reassigned', 'To create an HTML element', 'To repeat code forever', 'To style a page'], correctIndex: 0, explanation: 'const declares a binding that cannot be reassigned.' },
+    { prompt: 'What does return do inside a function?', options: ['Repeats the function', 'Sends a result back to the caller', 'Changes a CSS rule', 'Prints the result automatically'], correctIndex: 1, explanation: 'return provides the function’s result to its caller.' },
+    { prompt: 'What does filter keep?', options: ['Every item twice', 'Items that pass a condition', 'Only the last item', 'A string version of the array'], correctIndex: 1, explanation: 'filter creates a new array from items whose callback returns true.' },
+    { prompt: 'Which method listens for a button click?', options: ['addEventListener("click", handler)', 'querySelector("click")', 'on("button")', 'listen("button")'], correctIndex: 0, explanation: 'addEventListener registers a callback for an event such as click.' },
+    { prompt: 'What does await do inside an async function?', options: ['Stops the whole browser', 'Waits for a promise result before continuing that function', 'Turns a value into HTML', 'Repeats a promise'], correctIndex: 1, explanation: 'await pauses the async function until its promise settles.' },
+    { prompt: 'Which keyword lets a variable be reassigned later?', options: ['const', 'let', 'return', 'await'], correctIndex: 1, explanation: 'let creates a variable binding that can be reassigned.' },
+    { prompt: 'What does map usually return?', options: ['A new array with transformed values', 'The first matching item only', 'A CSS rule', 'Nothing in every case'], correctIndex: 0, explanation: 'map creates a new array by transforming each item.' },
+    { prompt: 'What does document.querySelector(".menu") return?', options: ['The first matching element', 'Every matching element in an array', 'A promise', 'The CSS file'], correctIndex: 0, explanation: 'querySelector returns the first element that matches its selector.' },
+    { prompt: 'Where can a try/catch block handle a rejected promise when using await?', options: ['Around the await expression', 'Only inside a CSS rule', 'Inside an HTML attribute', 'It cannot handle rejected promises'], correctIndex: 0, explanation: 'A try/catch around await can handle a promise rejection.' },
+    { prompt: 'What does an event listener callback do?', options: ['Runs in response to its event', 'Runs only while editing CSS', 'Automatically repeats every second', 'Changes the HTML file on disk'], correctIndex: 0, explanation: 'The browser calls the callback when the registered event occurs.' },
+    { prompt: 'What is the value of 5 === "5" in JavaScript?', options: ['false', 'true', '5', 'It throws every time'], correctIndex: 0, explanation: 'Strict equality compares both value and type, so a number is not equal to a string.' },
+    { prompt: 'How do you access a value from an object named user?', options: ['user.name', 'user->name', 'user/name', 'name(user)'], correctIndex: 0, explanation: 'Dot notation reads a named property from an object.' },
+    { prompt: 'What does an array reduce operation commonly produce?', options: ['A single accumulated result', 'A CSS stylesheet', 'A browser event', 'A new HTML tag'], correctIndex: 0, explanation: 'reduce combines array items into one accumulated value.' },
+    { prompt: 'Which method converts a JSON string into a JavaScript value?', options: ['JSON.parse', 'JSON.stringify', 'JSON.convertHTML', 'Array.fromJSON'], correctIndex: 0, explanation: 'JSON.parse reads a JSON string and returns its JavaScript representation.' },
+    { prompt: 'Why might code use textContent instead of innerHTML for plain user text?', options: ['It treats the value as text rather than markup', 'It automatically adds CSS', 'It converts text to JSON', 'It submits a form'], correctIndex: 0, explanation: 'textContent inserts literal text and does not parse it as HTML.' },
+  ],
+  workflow: [
+    { prompt: 'Which command shows changed and staged files?', options: ['git status', 'git publish', 'git clean', 'git start'], correctIndex: 0, explanation: 'git status summarizes working-tree and staging changes.' },
+    { prompt: 'What does git add index.html do?', options: ['Deletes index.html', 'Stages index.html for the next commit', 'Publishes the site', 'Creates a new branch'], correctIndex: 1, explanation: 'git add places selected changes into the staging area.' },
+    { prompt: 'How do you review staged changes?', options: ['git diff --staged', 'git show --working', 'git preview index.html', 'git status --commit'], correctIndex: 0, explanation: 'git diff --staged shows what is currently staged.' },
+    { prompt: 'What is a Git commit?', options: ['A saved snapshot with a message', 'A CSS selector', 'A remote server', 'A deleted file'], correctIndex: 0, explanation: 'A commit records staged changes as a named snapshot.' },
+    { prompt: 'How can you unstage a file while keeping its edits?', options: ['git clean file', 'git restore --staged file', 'git reset --hard', 'git delete file'], correctIndex: 1, explanation: 'git restore --staged removes it from staging without discarding working-tree edits.' },
+    { prompt: 'What does git diff show by default?', options: ['Unstaged changes', 'The deployed website', 'Only remote branches', 'The last commit message'], correctIndex: 0, explanation: 'Without --staged, git diff compares working-tree edits with the staging area.' },
+    { prompt: 'What does a branch help you do?', options: ['Work on a separate line of changes', 'Compress image files', 'Change HTML into CSS', 'Delete commit history automatically'], correctIndex: 0, explanation: 'Branches let you develop work separately from other lines of development.' },
+    { prompt: 'Which command creates a new commit from staged changes?', options: ['git commit', 'git status', 'git branch', 'git diff'], correctIndex: 0, explanation: 'git commit records the currently staged changes in project history.' },
+    { prompt: 'What is a remote in Git?', options: ['A named copy of the repository hosted elsewhere', 'A command that deletes a branch', 'A local text editor', 'A type of commit'], correctIndex: 0, explanation: 'A remote is a reference to another repository, often hosted online.' },
+    { prompt: 'Which command lists recent commits in a compact form?', options: ['git log --oneline', 'git add --short', 'git diff --log', 'git status --history'], correctIndex: 0, explanation: 'git log --oneline shows a compact commit history.' },
+    { prompt: 'Does creating a local commit automatically send it to GitHub?', options: ['No, pushing is a separate step', 'Yes, every commit is immediately public', 'Only if the file is HTML', 'Only when using git status'], correctIndex: 0, explanation: 'A local commit records changes locally; git push sends commits to a remote.' },
+    { prompt: 'What does git switch -c feature-name do?', options: ['Creates and switches to a new branch', 'Deletes all untracked files', 'Stages every file', 'Publishes a build'], correctIndex: 0, explanation: 'The -c option creates a branch and switches to it.' },
+    { prompt: 'What is a .gitignore file for?', options: ['Listing files Git should generally ignore', 'Writing commit messages', 'Storing remote passwords', 'Defining HTML page titles'], correctIndex: 0, explanation: '.gitignore tells Git which matching untracked files to leave out.' },
+    { prompt: 'What does git restore file.txt normally do to unstaged edits?', options: ['Discards those edits to that file', 'Creates a commit', 'Sends the file to a remote', 'Renames the current branch'], correctIndex: 0, explanation: 'Restoring a file without --staged replaces its working-tree changes, so use it carefully.' },
+    { prompt: 'Which command sends local commits to a remote repository?', options: ['git push', 'git status', 'git add', 'git diff'], correctIndex: 0, explanation: 'git push transfers local commits to a configured remote branch.' },
+  ],
+  frameworks: [
+    { prompt: 'In React, what are props?', options: ['Inputs passed to a component', 'CSS files', 'Browser tabs', 'Git commits'], correctIndex: 0, explanation: 'Props pass data from a parent component into a child component.' },
+    { prompt: 'What does React useState provide?', options: ['A state value and a function to update it', 'A URL route', 'A CSS media query', 'A database'], correctIndex: 0, explanation: 'useState returns the current state and its setter.' },
+    { prompt: 'What does a TypeScript annotation like name: string mean?', options: ['name must be a string value', 'name is an HTML element', 'name is optional CSS', 'name is a browser event'], correctIndex: 0, explanation: 'The annotation tells TypeScript which kind of value is expected.' },
+    { prompt: 'How do you display a Vue value in a template?', options: ['{{ value }}', '[value]', '<value />', 'display(value)'], correctIndex: 0, explanation: 'Vue templates use double curly braces for text interpolation.' },
+    { prompt: 'In a Next.js App Router page, what does the default export usually provide?', options: ['The page component for that route', 'The Git history', 'The package manager', 'The CSS compiler'], correctIndex: 0, explanation: 'The default export from a page file is the UI for that route.' },
+    { prompt: 'Why do React component names usually start with a capital letter?', options: ['It helps React distinguish components from built-in HTML tags', 'It makes the component load from a database', 'It is required for CSS selectors', 'It changes the component into TypeScript'], correctIndex: 0, explanation: 'Capitalization tells JSX that a name refers to a component rather than a native element.' },
+    { prompt: 'What does JSX use curly braces for?', options: ['Embedding a JavaScript expression', 'Creating a CSS file', 'Declaring a Git branch', 'Closing a component'], correctIndex: 0, explanation: 'Curly braces let JSX include a JavaScript expression.' },
+    { prompt: 'What does a TypeScript interface describe?', options: ['The expected shape of an object', 'The page background color', 'A browser route', 'A Git remote'], correctIndex: 0, explanation: 'An interface describes properties an object is expected to have.' },
+    { prompt: 'What is a Vue single-file component?', options: ['A file that can contain a template, logic, and styles', 'A Git commit', 'A CSS media query', 'A database table'], correctIndex: 0, explanation: 'Vue single-file components keep related component parts together in one file.' },
+    { prompt: 'What does Angular interpolation do in a template?', options: ['Displays a component value in the view', 'Creates a Git branch', 'Loads a CSS framework', 'Changes a TypeScript type'], correctIndex: 0, explanation: 'Interpolation displays a component expression as text in the template.' },
+    { prompt: 'What is JSX?', options: ['A syntax for describing UI inside JavaScript', 'A Git hosting service', 'A CSS measurement unit', 'A database query language'], correctIndex: 0, explanation: 'JSX lets React developers describe UI with a syntax that resembles markup.' },
+    { prompt: 'What can an optional property in TypeScript look like?', options: ['nickname?: string', 'nickname!: optional', 'optional nickname string', 'nickname = ?'], correctIndex: 0, explanation: 'A question mark after the property name marks it as optional.' },
+    { prompt: 'In Next.js, how does a folder named "contact" under app usually affect routing?', options: ['It creates a /contact route when it contains a page file', 'It becomes a CSS class', 'It creates a Git branch', 'It changes the app’s package manager'], correctIndex: 0, explanation: 'App Router folders represent URL segments, with a page file providing the route UI.' },
+    { prompt: 'In Vue script code, how do you read the current value of a ref?', options: ['myRef.value', 'myRef.currentText', 'myRef->value', 'value(myRef)'], correctIndex: 0, explanation: 'In Vue script code, a ref’s value is accessed through its .value property.' },
+    { prompt: 'What does an Angular component selector identify?', options: ['The custom element name used to place the component', 'A Git commit', 'A TypeScript primitive type', 'A URL query parameter'], correctIndex: 0, explanation: 'The selector is the custom element name that can be used to place the component.' },
+  ],
+  production: [
+    { prompt: 'What makes a useful test?', options: ['It checks a known input against an expected result', 'It only checks that a file exists', 'It changes production data', 'It has no expected outcome'], correctIndex: 0, explanation: 'A test compares actual behavior with an expectation.' },
+    { prompt: 'Why use a real button instead of a clickable div?', options: ['Buttons include keyboard and accessibility behavior', 'Divs cannot contain text', 'Buttons load faster images', 'Divs only work in CSS'], correctIndex: 0, explanation: 'Native buttons support keyboard interaction and have the correct semantic role.' },
+    { prompt: 'In the explicit label-association pattern, what should the label’s for attribute match?', options: ['The control’s id', 'The control’s type', 'The page title', 'The form’s CSS class'], correctIndex: 0, explanation: 'A label can explicitly identify its control by matching the control’s id.' },
+    { prompt: 'What does npm run build do in a typical Vite app?', options: ['Creates optimized production files', 'Publishes automatically to every host', 'Deletes the source code', 'Starts a database'], correctIndex: 0, explanation: 'The build command bundles the app into files ready to deploy.' },
+    { prompt: 'Where does this project’s Vite build output go by default?', options: ['dist', 'src', 'node_modules', 'public/build-temp'], correctIndex: 0, explanation: 'Vite writes production output to dist by default.' },
+    { prompt: 'What does meaningful alt text help provide?', options: ['A text description of an informative image', 'A larger image download', 'An automatic caption below every image', 'A CSS class'], correctIndex: 0, explanation: 'Alt text communicates an image’s useful information to people who cannot see it.' },
+    { prompt: 'What is a unit test usually focused on?', options: ['A small piece of behavior in isolation', 'The entire internet connection', 'A project’s visual theme only', 'Publishing a website'], correctIndex: 0, explanation: 'Unit tests check a small unit of code, such as a function or component.' },
+    { prompt: 'Why should keyboard focus be visible?', options: ['Keyboard users need to see which control is active', 'It makes the page load faster', 'It replaces all labels', 'It hides inactive controls'], correctIndex: 0, explanation: 'A visible focus indicator helps keyboard users track their location.' },
+    { prompt: 'What does a meta description help with?', options: ['Summarizing a page for search and sharing previews', 'Setting the page’s font size', 'Running JavaScript tests', 'Naming an HTML input'], correctIndex: 0, explanation: 'A meta description summarizes page content for search and sharing contexts.' },
+    { prompt: 'What should you check before publishing a production build?', options: ['That the build succeeds and the output works as expected', 'That source files were deleted', 'That every link points to localhost', 'That tests are removed'], correctIndex: 0, explanation: 'Verify the production build and test the generated site before publishing it.' },
+    { prompt: 'What is a useful test edge case for a function that handles a list?', options: ['An empty list', 'Only the list’s variable name', 'The browser’s wallpaper', 'A CSS color'], correctIndex: 0, explanation: 'Empty input can reveal behavior that typical non-empty examples miss.' },
+    { prompt: 'Which attribute makes an image decorative to assistive technology?', options: ['alt=""', 'role="heading"', 'href=""', 'title="image"'], correctIndex: 0, explanation: 'An empty alt value tells assistive technology to ignore a purely decorative image.' },
+    { prompt: 'What should a visible keyboard focus indicator do?', options: ['Clearly show which control currently has focus', 'Hide the selected control', 'Replace the page heading', 'Submit the form automatically'], correctIndex: 0, explanation: 'A clear focus indicator helps keyboard users understand where they are.' },
+    { prompt: 'What is the main difference between linting and building?', options: ['Linting checks source; building creates output files', 'Linting publishes the site; building deletes it', 'They are both HTML elements', 'Building only changes editor colors'], correctIndex: 0, explanation: 'A linter reports code issues, while a build produces assets for deployment.' },
+    { prompt: 'Why should a deployed page avoid links that point to localhost?', options: ['Other visitors cannot use your local computer address', 'Localhost makes images larger', 'It disables HTML headings', 'It changes all files to TypeScript'], correctIndex: 0, explanation: 'localhost refers to the current user’s own device, not your public site.' },
+  ],
+}
+
+function getNextRoadmapTestQuestions(stageId: string): RoadmapSectionQuestion[] {
+  const pool = roadmapSectionTests[stageId] || []
+  let usedPrompts: string[] = []
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(`codework-roadmap-section-test-used:${stageId}`) || '[]')
+    if (Array.isArray(saved) && saved.every((prompt) => typeof prompt === 'string')) {
+      usedPrompts = saved.filter((prompt) => pool.some((question) => question.prompt === prompt))
+    }
+  } catch {
+    usedPrompts = []
+  }
+
+  let available = pool.filter((question) => !usedPrompts.includes(question.prompt))
+  if (available.length < ROADMAP_TEST_QUESTION_COUNT) {
+    usedPrompts = usedPrompts.slice(-ROADMAP_TEST_QUESTION_COUNT)
+    available = pool.filter((question) => !usedPrompts.includes(question.prompt))
+  }
+  for (let index = available.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1))
+    const current = available[index]
+    available[index] = available[swapIndex]
+    available[swapIndex] = current
+  }
+
+  const questions = available.slice(0, ROADMAP_TEST_QUESTION_COUNT)
+
+  localStorage.setItem(
+    `codework-roadmap-section-test-used:${stageId}`,
+    JSON.stringify([...usedPrompts, ...questions.map((question) => question.prompt)]),
+  )
+  return questions
+}
+
 function loadCompletedRoadmapChallenges(): string[] {
   const saved = localStorage.getItem('codework-roadmap-completed')
   if (!saved) return []
@@ -387,6 +689,48 @@ function loadCompletedRoadmapChallenges(): string[] {
     return []
   }
   return []
+}
+
+function loadCompletedRoadmapSectionTests(): string[] {
+  const saved = localStorage.getItem('codework-roadmap-section-tests')
+  if (!saved) return []
+  try {
+    const parsed: unknown = JSON.parse(saved)
+    if (Array.isArray(parsed) && parsed.every((id) =>
+      typeof id === 'string' && roadmapStages.some((stage) => stage.id === id),
+    )) {
+      return parsed
+    }
+  } catch {
+    return []
+  }
+  return []
+}
+
+function isRoadmapChallengeUnlocked(
+  challenge: RoadmapChallenge,
+  completedChallenges: string[],
+  completedSectionTests: string[],
+): boolean {
+  const stageIndex = roadmapStages.findIndex((stage) => stage.id === challenge.stage)
+  const stageChallenges = roadmapChallenges.filter((item) => item.stage === challenge.stage)
+  const challengeIndex = stageChallenges.findIndex((item) => item.id === challenge.id)
+  if (!challenge.playable || stageIndex < 0 || challengeIndex < 0) return false
+  if (challengeIndex > 0) return completedChallenges.includes(stageChallenges[challengeIndex - 1].id)
+  return stageIndex === 0 || completedSectionTests.includes(roadmapStages[stageIndex - 1].id)
+}
+
+function isRoadmapSectionTestUnlocked(
+  stageId: string,
+  completedChallenges: string[],
+  completedSectionTests: string[],
+): boolean {
+  const stageIndex = roadmapStages.findIndex((stage) => stage.id === stageId)
+  if (stageIndex < 0 || (stageIndex > 0 && !completedSectionTests.includes(roadmapStages[stageIndex - 1].id))) {
+    return false
+  }
+  const stageChallenges = roadmapChallenges.filter((challenge) => challenge.stage === stageId)
+  return stageChallenges.length > 0 && stageChallenges.every((challenge) => completedChallenges.includes(challenge.id))
 }
 
 const skillQuestions: SkillQuestion[] = [
@@ -536,9 +880,17 @@ function App() {
   const [skillAnswerXpAwarded, setSkillAnswerXpAwarded] = useState(false)
   const [completionXpAwarded, setCompletionXpAwarded] = useState(false)
   const [completedRoadmapChallenges, setCompletedRoadmapChallenges] = useState(loadCompletedRoadmapChallenges)
+  const [completedRoadmapSectionTests, setCompletedRoadmapSectionTests] = useState(loadCompletedRoadmapSectionTests)
   const completedRoadmapRef = useRef(completedRoadmapChallenges)
   const [selectedRoadmapId, setSelectedRoadmapId] = useState<string | null>(null)
   const selectedRoadmapIdRef = useRef<string | null>(null)
+  const [selectedRoadmapTestStage, setSelectedRoadmapTestStage] = useState<string | null>(null)
+  const [activeRoadmapTestQuestions, setActiveRoadmapTestQuestions] = useState<RoadmapSectionQuestion[]>([])
+  const [roadmapTestQuestionIndex, setRoadmapTestQuestionIndex] = useState(0)
+  const [roadmapTestAnswers, setRoadmapTestAnswers] = useState<number[]>([])
+  const [roadmapTestSelectedAnswer, setRoadmapTestSelectedAnswer] = useState<number | null>(null)
+  const [roadmapTestScore, setRoadmapTestScore] = useState<number | null>(null)
+  const [roadmapTestRewarded, setRoadmapTestRewarded] = useState(false)
   const [roadmapCode, setRoadmapCode] = useState('')
   const [roadmapResults, setRoadmapResults] = useState<TestResult[]>([])
   const [roadmapPreviewKey, setRoadmapPreviewKey] = useState(0)
@@ -699,11 +1051,12 @@ function App() {
             ];
           } else if (challengeId === 'html-forms') {
             const form = doc.querySelector('form');
-            const label = form?.querySelector('label[for]');
-            const input = form?.querySelector('input');
+            const label = form?.querySelector('label');
+            const input = form?.querySelector('input[type="email"]');
+            const labelConnected = Boolean(label && input && (label.htmlFor === input.id || label.contains(input)));
             const button = form?.querySelector('button[type="submit"]');
             results = [
-              { label: 'Connect the email label to its input', passed: Boolean(label && label.textContent.trim() && input && input.type === 'email' && label.htmlFor === input.id), detail: 'Use matching label for and input id values on an email input' },
+              { label: 'Connect the email label to its input', passed: Boolean(label && label.textContent.trim() && labelConnected), detail: 'Associate the visible label with the email input' },
               { label: 'Add a submit button', passed: Boolean(button && button.textContent.trim()), detail: 'Add readable text to the submit button' }
             ];
           } else if (challengeId === 'css-profile-card') {
@@ -863,7 +1216,13 @@ function App() {
 </html>`, [])
 
   const selectedRoadmapChallenge = roadmapChallenges.find((challenge) => challenge.id === selectedRoadmapId)
-  const roadmapProgress = roadmapChallenges.filter((challenge) => completedRoadmapChallenges.includes(challenge.id)).length
+  const selectedRoadmapTest = roadmapStages.find((stage) => stage.id === selectedRoadmapTestStage)
+  const selectedRoadmapTestQuestions = activeRoadmapTestQuestions
+  const selectedRoadmapTestQuestion = selectedRoadmapTestQuestions?.[roadmapTestQuestionIndex]
+  const selectedRoadmapLesson = selectedRoadmapChallenge ? roadmapLessons[selectedRoadmapChallenge.id] : undefined
+  const roadmapProgress = roadmapChallenges.filter((challenge) => completedRoadmapChallenges.includes(challenge.id)).length +
+    completedRoadmapSectionTests.length
+  const roadmapStepCount = roadmapChallenges.length + roadmapStages.length
   const roadmapEditorLanguage = selectedRoadmapChallenge?.language || 'html'
   const roadmapEditorFilename = roadmapEditorLanguage === 'typescript'
     ? 'solution.tsx'
@@ -977,10 +1336,9 @@ function App() {
     setBugResults([])
   }
   const openRoadmapChallenge = (challenge: RoadmapChallenge) => {
-    const index = roadmapChallenges.findIndex((item) => item.id === challenge.id)
-    const previousChallenge = roadmapChallenges[index - 1]
-    if (!challenge.playable || (previousChallenge && !completedRoadmapRef.current.includes(previousChallenge.id))) return
+    if (!isRoadmapChallengeUnlocked(challenge, completedRoadmapRef.current, completedRoadmapSectionTests)) return
 
+    setSelectedRoadmapTestStage(null)
     selectedRoadmapIdRef.current = challenge.id
     setSelectedRoadmapId(challenge.id)
     setRoadmapCode(
@@ -991,10 +1349,63 @@ function App() {
     setRoadmapRewarded(localStorage.getItem(`codework-xp-award:once:roadmap-${challenge.id}`) === 'true')
     setRoadmapPreviewKey((key) => key + 1)
   }
+  const openRoadmapSectionTest = (stageId: string) => {
+    if (!isRoadmapSectionTestUnlocked(stageId, completedRoadmapRef.current, completedRoadmapSectionTests)) return
+    selectedRoadmapIdRef.current = null
+    setSelectedRoadmapId(null)
+    setSelectedRoadmapTestStage(stageId)
+    setActiveRoadmapTestQuestions(getNextRoadmapTestQuestions(stageId))
+    setRoadmapTestQuestionIndex(0)
+    setRoadmapTestAnswers([])
+    setRoadmapTestSelectedAnswer(null)
+    setRoadmapTestScore(null)
+    setRoadmapTestRewarded(
+      localStorage.getItem(`codework-xp-award:once:roadmap-section-test-${stageId}`) === 'true',
+    )
+  }
   const backToRoadmap = () => {
     selectedRoadmapIdRef.current = null
     setSelectedRoadmapId(null)
+    setSelectedRoadmapTestStage(null)
     setRoadmapResults([])
+  }
+  const selectRoadmapTestAnswer = (answer: number) => {
+    if (roadmapTestSelectedAnswer !== null || !selectedRoadmapTestQuestions) return
+    setRoadmapTestSelectedAnswer(answer)
+    setRoadmapTestAnswers((current) => [...current.slice(0, roadmapTestQuestionIndex), answer])
+  }
+  const advanceRoadmapSectionTest = () => {
+    if (roadmapTestSelectedAnswer === null || !selectedRoadmapTestQuestions || !selectedRoadmapTestStage) return
+    if (roadmapTestQuestionIndex < selectedRoadmapTestQuestions.length - 1) {
+      setRoadmapTestQuestionIndex((current) => current + 1)
+      setRoadmapTestSelectedAnswer(null)
+      return
+    }
+
+    const answers = [...roadmapTestAnswers.slice(0, roadmapTestQuestionIndex), roadmapTestSelectedAnswer]
+    const score = selectedRoadmapTestQuestions.reduce(
+      (total, question, index) => total + Number(answers[index] === question.correctIndex),
+      0,
+    )
+    setRoadmapTestScore(score)
+    if (score >= ROADMAP_TEST_PASS_SCORE) {
+      const updated = [...new Set([...completedRoadmapSectionTests, selectedRoadmapTestStage])]
+      setCompletedRoadmapSectionTests(updated)
+      localStorage.setItem('codework-roadmap-section-tests', JSON.stringify(updated))
+      const rewarded = awardXp(`roadmap-section-test-${selectedRoadmapTestStage}`, 25, true)
+      setRoadmapTestRewarded(
+        rewarded || localStorage.getItem(`codework-xp-award:once:roadmap-section-test-${selectedRoadmapTestStage}`) === 'true',
+      )
+    }
+  }
+  const retryRoadmapSectionTest = () => {
+    if (selectedRoadmapTestStage) {
+      setActiveRoadmapTestQuestions(getNextRoadmapTestQuestions(selectedRoadmapTestStage))
+    }
+    setRoadmapTestQuestionIndex(0)
+    setRoadmapTestAnswers([])
+    setRoadmapTestSelectedAnswer(null)
+    setRoadmapTestScore(null)
   }
   const runRoadmapChallenge = () => {
     if (!selectedRoadmapChallenge) return
@@ -1082,6 +1493,8 @@ function App() {
                     ? 'FIX THE BUG'
                     : selectedRoadmapChallenge
                       ? `${selectedRoadmapChallenge.subject.toUpperCase()} ROADMAP`
+                      : selectedRoadmapTest
+                        ? `${selectedRoadmapTest.title.toUpperCase()} SECTION TEST`
                       : 'LEARNING ROADMAP'}
             </p>
             <h1>
@@ -1091,7 +1504,7 @@ function App() {
                   ? 'Find your sharp edges'
                   : page === 'fix-bug'
                     ? 'Debug a function'
-                    : selectedRoadmapChallenge?.title || 'Your learning roadmap'}
+                    : selectedRoadmapChallenge?.title || (selectedRoadmapTest ? `${selectedRoadmapTest.title} checkpoint` : 'Your learning roadmap')}
             </h1>
           </div>
           <div className="top-actions">
@@ -1475,6 +1888,97 @@ function App() {
               tabIndex={-1}
             />
           </section>
+        ) : page === 'challenges' && selectedRoadmapTest && selectedRoadmapTestQuestion && selectedRoadmapTestQuestions ? (
+          <section className="skill-page roadmap-quiz-page">
+            <button type="button" className="roadmap-back-button" onClick={backToRoadmap}>
+              <span aria-hidden="true">←</span> Back to roadmap
+            </button>
+            <div className="skill-quiz-grid">
+              <article className="skill-question-card roadmap-quiz-card">
+                {roadmapTestScore === null ? (
+                  <>
+                    <div className="skill-question-progress">
+                      <span>QUESTION {roadmapTestQuestionIndex + 1} OF {selectedRoadmapTestQuestions.length}</span>
+                      <div className="skill-progress-track"><span style={{ width: `${((roadmapTestQuestionIndex + 1) / selectedRoadmapTestQuestions.length) * 100}%` }} /></div>
+                    </div>
+                    <span className="skill-topic-label">{selectedRoadmapTest.title} · SECTION TEST</span>
+                    <h2>{selectedRoadmapTestQuestion.prompt}</h2>
+                    <div className="skill-options" role="group" aria-label="Answer choices">
+                      {selectedRoadmapTestQuestion.options.map((option, index) => {
+                        const correct = roadmapTestSelectedAnswer !== null && index === selectedRoadmapTestQuestion.correctIndex
+                        const incorrect = roadmapTestSelectedAnswer === index && !correct
+                        return (
+                          <button
+                            type="button"
+                            className={`skill-option ${correct ? 'correct' : ''} ${incorrect ? 'incorrect' : ''}`}
+                            key={option}
+                            onClick={() => selectRoadmapTestAnswer(index)}
+                            disabled={roadmapTestSelectedAnswer !== null}
+                            aria-pressed={roadmapTestSelectedAnswer === index}
+                          >
+                            <span className="option-letter">{String.fromCharCode(65 + index)}</span>
+                            <span>{option}</span>
+                            {correct && <Icon name="check" />}
+                          </button>
+                        )
+                      })}
+                    </div>
+                    {roadmapTestSelectedAnswer !== null && (
+                      <div className={`skill-feedback ${roadmapTestSelectedAnswer === selectedRoadmapTestQuestion.correctIndex ? 'feedback-correct' : 'feedback-review'}`} role="status">
+                        <strong>{roadmapTestSelectedAnswer === selectedRoadmapTestQuestion.correctIndex ? 'That’s right!' : 'Review this idea.'}</strong>
+                        <span>{selectedRoadmapTestQuestion.explanation}</span>
+                      </div>
+                    )}
+                    <div className="skill-question-footer">
+                      <span>{roadmapTestQuestionIndex + 1} / {selectedRoadmapTestQuestions.length}</span>
+                      <button className="run-button" type="button" onClick={advanceRoadmapSectionTest} disabled={roadmapTestSelectedAnswer === null}>
+                        {roadmapTestQuestionIndex === selectedRoadmapTestQuestions.length - 1 ? 'Finish section test' : 'Next question'}
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="roadmap-quiz-result-wrap">
+                    <span className="skill-overline"><Icon name={roadmapTestScore >= ROADMAP_TEST_PASS_SCORE ? 'check' : 'target'} /> SECTION TEST RESULTS</span>
+                    <div className={`roadmap-quiz-result ${roadmapTestScore >= ROADMAP_TEST_PASS_SCORE ? 'passed' : 'failed'}`} role="status">
+                      <h2>{roadmapTestScore >= ROADMAP_TEST_PASS_SCORE ? 'Section complete!' : 'Keep practicing and try again.'}</h2>
+                      <p>You got {roadmapTestScore} out of {selectedRoadmapTestQuestions.length} correct. {roadmapTestScore >= ROADMAP_TEST_PASS_SCORE
+                        ? `You need ${ROADMAP_TEST_PASS_SCORE} correct answers to unlock the next section.`
+                        : `Review the mini lessons and score at least ${ROADMAP_TEST_PASS_SCORE} out of ${selectedRoadmapTestQuestions.length} to unlock the next section.`}</p>
+                    </div>
+                    {roadmapTestScore >= ROADMAP_TEST_PASS_SCORE && (
+                      <div className="reward-banner roadmap-quiz-reward">
+                        <div className="reward-icon"><Icon name="spark" /></div>
+                        <div className="reward-copy"><strong>Checkpoint passed!</strong><span>{roadmapTestRewarded ? 'You earned 25 XP' : 'Your checkpoint reward was already claimed'}</span></div>
+                        <span className="reward-points">{roadmapTestRewarded ? '+25 XP' : 'Done'}</span>
+                      </div>
+                    )}
+                    <div className="roadmap-quiz-actions">
+                      <button type="button" className="secondary-button" onClick={retryRoadmapSectionTest}>
+                        <Icon name="reset" /> Retake test
+                      </button>
+                      {roadmapTestScore >= ROADMAP_TEST_PASS_SCORE && (
+                        <button type="button" className="run-button" onClick={backToRoadmap}>
+                          Continue roadmap
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </article>
+              <aside className="skill-progress-card">
+                <h3>What you learned</h3>
+                <p className="roadmap-section-test-copy">Choose one answer for each question. Each attempt draws a different set. Score at least {ROADMAP_TEST_PASS_SCORE} correct to unlock the next section.</p>
+                <ol className="practice-list">
+                  {roadmapChallenges.filter((challenge) => challenge.stage === selectedRoadmapTestStage).map((challenge) => (
+                    <li key={challenge.id}>
+                      <strong>{roadmapLessons[challenge.id].title}</strong>
+                      <span>{challenge.subject}</span>
+                    </li>
+                  ))}
+                </ol>
+              </aside>
+            </div>
+          </section>
         ) : page === 'challenges' && selectedRoadmapChallenge ? (
           <section className="roadmap-detail">
             <button type="button" className="roadmap-back-button" onClick={backToRoadmap}>
@@ -1491,6 +1995,16 @@ function App() {
                   {roadmapStages.find((stage) => stage.id === selectedRoadmapChallenge.stage)?.title} · STEP {roadmapChallenges.findIndex((challenge) => challenge.id === selectedRoadmapChallenge.id) + 1}
                 </p>
                 <h2>{selectedRoadmapChallenge.title}</h2>
+                {selectedRoadmapLesson && (
+                  <section className="roadmap-lesson-card" aria-labelledby="roadmap-lesson-title">
+                    <span className="roadmap-lesson-label">Mini lesson · learn before you code</span>
+                    <h3 id="roadmap-lesson-title">{selectedRoadmapLesson.title}</h3>
+                    <p>{selectedRoadmapLesson.explanation}</p>
+                    <pre><code>{selectedRoadmapLesson.example}</code></pre>
+                    <p className="roadmap-lesson-example-note">Different example: use the idea, not the exact code.</p>
+                    <p className="roadmap-lesson-takeaway">{selectedRoadmapLesson.takeaway}</p>
+                  </section>
+                )}
                 <p className="prompt">{selectedRoadmapChallenge.task}</p>
                 {selectedRoadmapChallenge.hint && (
                   <div className="hint-section">
@@ -1612,16 +2126,18 @@ function App() {
               <div className="roadmap-overview-copy">
                 <span className="skill-overline"><Icon name="target" /> YOUR FRONTEND LEARNING PATH</span>
                 <h2>Start with the building blocks. Grow into frameworks.</h2>
-                <p>Each challenge is its own small project. Complete a step to unlock the next one and build your skills in order.</p>
+                <p>Learn a concept before each challenge, then finish the section with a five-question test. Each attempt draws new questions; pass with {ROADMAP_TEST_PASS_SCORE} correct answers to unlock what comes next.</p>
               </div>
               <div className="roadmap-progress-summary">
-                <strong>{roadmapProgress}<span> / {roadmapChallenges.length}</span></strong>
-                <span>steps completed</span>
-                <div className="roadmap-progress-track"><span style={{ width: `${(roadmapProgress / roadmapChallenges.length) * 100}%` }} /></div>
+                <strong>{roadmapProgress}<span> / {roadmapStepCount}</span></strong>
+                <span>steps and tests completed</span>
+                <div className="roadmap-progress-track"><span style={{ width: `${(roadmapProgress / roadmapStepCount) * 100}%` }} /></div>
               </div>
             </div>
             {roadmapStages.map((stage, stageIndex) => {
               const stageChallenges = roadmapChallenges.filter((challenge) => challenge.stage === stage.id)
+              const isSectionTestComplete = completedRoadmapSectionTests.includes(stage.id)
+              const isSectionTestUnlocked = isRoadmapSectionTestUnlocked(stage.id, completedRoadmapChallenges, completedRoadmapSectionTests)
               return (
                 <section className="roadmap-stage" key={stage.id}>
                   <header className="roadmap-stage-header">
@@ -1631,9 +2147,8 @@ function App() {
                   <div className="roadmap-steps">
                     {stageChallenges.map((challenge) => {
                       const index = roadmapChallenges.findIndex((item) => item.id === challenge.id)
-                      const previous = roadmapChallenges[index - 1]
                       const isComplete = completedRoadmapChallenges.includes(challenge.id)
-                      const isUnlocked = challenge.playable && (!previous || completedRoadmapChallenges.includes(previous.id))
+                      const isUnlocked = isRoadmapChallengeUnlocked(challenge, completedRoadmapChallenges, completedRoadmapSectionTests)
                       const status = isComplete ? 'Completed' : !challenge.playable ? 'Unavailable' : isUnlocked ? 'Ready' : 'Locked'
                       return (
                         <article className={`roadmap-node ${isComplete ? 'roadmap-complete' : ''} ${isUnlocked ? 'roadmap-unlocked' : 'roadmap-locked'}`} key={challenge.id}>
@@ -1656,6 +2171,25 @@ function App() {
                         </article>
                       )
                     })}
+                    <article className={`roadmap-node roadmap-section-test-node ${isSectionTestComplete ? 'roadmap-complete' : ''} ${isSectionTestUnlocked ? 'roadmap-unlocked' : 'roadmap-locked'}`} key={`${stage.id}-section-test`}>
+                      <div className="roadmap-node-number">{isSectionTestComplete ? <Icon name="check" /> : <Icon name="target" />}</div>
+                      <div className="roadmap-node-content">
+                        <div className="roadmap-node-meta"><span>SECTION CHECKPOINT</span><span>{ROADMAP_TEST_QUESTION_COUNT} questions</span><span>Multiple choice</span></div>
+                        <h3>{stage.title} test</h3>
+                        <p className="roadmap-section-test-copy">Review what you learned. Each attempt draws a different set; score at least {ROADMAP_TEST_PASS_SCORE} out of {ROADMAP_TEST_QUESTION_COUNT} to unlock the next section.</p>
+                      </div>
+                      <div className="roadmap-node-action">
+                        <span className={`roadmap-node-status ${isSectionTestComplete ? 'complete' : ''}`}>{isSectionTestComplete ? 'Passed' : isSectionTestUnlocked ? 'Ready' : 'Locked'}</span>
+                        <button
+                          className="roadmap-section-test-button"
+                          type="button"
+                          disabled={!isSectionTestUnlocked}
+                          onClick={() => openRoadmapSectionTest(stage.id)}
+                        >
+                          {isSectionTestComplete ? 'Review test' : isSectionTestUnlocked ? 'Take test' : 'Locked'}
+                        </button>
+                      </div>
+                    </article>
                   </div>
                 </section>
               )
